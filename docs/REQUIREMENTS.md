@@ -1,111 +1,252 @@
 # Requirements checklist
 
-Every requirement in the Round 1 brief, with where it is met. A box is ticked only when there is
-evidence in the repo or on the deployed URL. Window: 2026-12-15 to 2026-12-21, 11:59 PM IST.
+Every requirement in the Round 1 brief. Each item has an ID, an owner and the day it is planned for. A box
+is ticked only when it is met now, and a ticked item names its evidence. Drafts and plans stay unticked.
 
-Owner: **B** = build work, **A** = needs the author (real people, accounts, hours, opinions).
+Window: 2026-12-15 to 2026-12-21, 11:59 PM IST. Owner: **B** = build work, **A** = needs the author (real
+people, accounts, hours, opinions).
+
+## Day 1 status, audited 2026-12-15
+
+The brief sets no daily tasks. These come from the project's own six-day plan.
+
+| #   | Task                         | Status   | Evidence or what is missing                                                             |
+| --- | ---------------------------- | -------- | --------------------------------------------------------------------------------------- |
+| 1   | Traceable checklist          | Complete | This file, expanded after the audit found gaps                                          |
+| 2   | Inspect repo and tools       | Complete | Version notes in `ARCHITECTURE.md`. API keys and service accounts not checked           |
+| 3   | Set architecture             | Complete | `ARCHITECTURE.md`. Most of the system is still marked planned                           |
+| 4   | Folder structure             | Complete | `src/` matches the layout in `ARCHITECTURE.md`                                          |
+| 5   | Design system                | Complete | `src/app/globals.css`, `docs/DESIGN.md`                                                 |
+| 6   | Landing page                 | Complete | `src/app/page.tsx`. It describes unbuilt features, see the last section                 |
+| 7   | Responsive shared components | Complete | `src/components/ui`, `src/components/site`. No component tests                          |
+| 8   | Initial `ARCHITECTURE.md`    | Complete | All five required topics drafted                                                        |
+| 9   | Initial `BUILD_LOG.md`       | Partial  | Hours recorded. The author still has to write "Learned" and "Stuck on"                  |
+| 10  | GitHub repo                  | Blocked  | No remote, nothing pushed. Needs the author's decision on name, visibility and approval |
+| 11  | Meaningful first commit      | Complete | `f9b84ea`                                                                               |
+
+## Product
+
+- [ ] P1 A: Final product name chosen. Naming is part of the test, and an LLM cost product called Tokenwise already exists (Day 1)
+- [ ] P2 B: Free, with no login (Day 4)
+- [ ] P3 B: A cold visitor can go from landing page to cost breakdown without help (Day 4)
+- [ ] P4 B: Good enough to launch on Product Hunt: no dead ends or placeholder features (Day 6)
 
 ## 1. Workload input
 
-- [ ] B Six or more providers: OpenAI, Anthropic, Google, Mistral, DeepSeek, one hosted open-weight (Day 2)
-- [ ] B Flagship, mid-tier and smallest model for each provider, current in submission week (Day 2, recheck Day 6)
-- [ ] B Several workload lines (Day 3)
-- [ ] B Per line: provider and model, requests a month, average input and output tokens, task type, quality requirement, repeated-prefix share, can-wait share (Day 3)
-- [ ] B Task types: chat, classification/extraction, summarisation, code generation, RAG/Q&A, agentic (Day 2)
-- [ ] B Quality: "must stay frontier", "good enough is fine", "cheapest that works" (Day 2)
-- [ ] B Form state survives a reload, covered by a Playwright check (Day 3, recheck Day 6)
+- [ ] W1 B: OpenAI (Day 2)
+- [ ] W2 B: Anthropic (Day 2)
+- [ ] W3 B: Google Gemini (Day 2)
+- [ ] W4 B: Mistral (Day 2)
+- [ ] W5 B: DeepSeek (Day 2)
+- [ ] W6 B: One open-weight model served by a hosted provider (Day 2)
+- [ ] W7 B: Flagship, mid-tier and smallest model within each provider (Day 2)
+- [ ] W8 B: Models current in submission week (Day 2, recheck Day 6)
+- [ ] W9 B: A workload can have several lines (Day 3)
+- [ ] W10 B: Field: current provider and model (Day 3)
+- [ ] W11 B: Field: requests per month (Day 3)
+- [ ] W12 B: Fields: average input tokens and output tokens per request (Day 3)
+- [ ] W13 B: Field: task type, one of chat, classification/extraction, summarisation, code generation, RAG/Q&A, agentic/multi-step (Day 3)
+- [ ] W14 B: Field: quality, one of "must stay frontier", "good enough is fine", "cheapest that works" (Day 3)
+- [ ] W15 B: Field: share of input that is a repeated prefix (Day 3)
+- [ ] W16 B: Field: share of requests that can wait up to 24 hours (Day 3)
+- [ ] W17 B: Form state survives a page reload, with a browser test (Day 3, recheck Day 6)
 
 ## 2. Plain-English intake
 
-- [ ] B Text box turned into structured lines by an LLM, server side only (Day 3)
-- [ ] B JSON output validated against a Zod schema (Day 3)
-- [ ] B Review and edit before any cost is shown; inferred values marked (Day 3)
-- [ ] B Failure, timeout and invalid data fall back to the manual form with a clear message (Day 3)
-- [ ] B Works with AI turned off (Day 3)
-- [ ] A Tested against a live key (Day 3)
-- [ ] B AI used nowhere else: engine and recommendations are deterministic (Days 2 to 4)
+- [ ] I1 B: Text box for a description in the visitor's own words (Day 3)
+- [ ] I2 B: An LLM turns it into workload lines, using structured or JSON output (Day 3)
+- [ ] I3 B: Output validated against a schema in code (Day 3)
+- [ ] I4 B: Extracted fields can be reviewed and edited before any cost is shown (Day 3)
+- [ ] I5 B: Inferred values are marked (Day 3)
+- [ ] I6 B: Failed call falls back to the manual form with a clear message (Day 3)
+- [ ] I7 B: Timeout falls back the same way (Day 3)
+- [ ] I8 B: Invalid data falls back the same way (Day 3)
+- [ ] I9 B: The tool works with AI turned off (Day 3)
+- [ ] I10 B: Costs and recommendations are deterministic code, with no LLM (Days 2 to 4)
+- [ ] I11 A: Tested with a live key (Day 3)
 
 ## 3. Cost engine
 
-- [ ] B Current monthly cost from published prices (Day 2)
-- [ ] B Downgrade, caching, batch, routing, committed capacity (Day 2)
-- [ ] B Each provider's real cache pricing, including write costs (Day 2)
-- [ ] B Routing split stated and justified (Day 2)
-- [ ] B Flat 20% Meterline discount, stated as an assumption (Day 2)
-- [ ] B No double counting; lever order shown and explained in the UI (Days 2 and 4)
-- [ ] B Every recommendation has a defensible, sourced quality tier (Day 2)
+- [ ] C1 B: Current monthly cost from published per-token prices (Day 2)
+- [ ] C2 B: Downgrade: cheapest models whose tier meets the requirement for that task type (Day 2)
+- [ ] C3 B: Prompt caching, with each provider's real cache pricing, including write costs (Day 2)
+- [ ] C4 B: Batch pricing on the share that can wait (Day 2)
+- [ ] C5 B: Routing, with the assumed split stated and justified (Day 2)
+- [ ] C6 B: Committed capacity at a flat 20% off list price, stated as an assumption (Day 2)
+- [ ] C7 B: Levers are not double-counted (Day 2)
+- [ ] C8 B: Lever order shown, with the reason for it (Days 2 and 4)
+- [ ] C9 B: Recommendations use quality tiers per task type, each backed by a public source (Day 2)
+- [ ] C10 B: Every price traces to an official pricing page (Day 2)
 
 ## 4. Results page
 
-- [ ] B Headline current spend, optimised spend, annual savings (Day 4)
-- [ ] B Per line: current, recommended change, savings, one-sentence reason (Day 4)
-- [ ] B Top three model options per line: price, tier, trade-off (Day 4)
-- [ ] B Chart of lever contributions: downgrade, caching, batch, routing (Day 4)
-- [ ] B Over $1,000 a month: Meterline surfaced prominently, call offered (Day 4)
-- [ ] B Under $50 a month or already efficient: says so, offers price-drop signup (Day 4)
+- [ ] R1 B: Headline current monthly spend, optimised monthly spend and annual savings (Day 4)
+- [ ] R2 B: Per line: current model and cost, recommended change, savings, one-sentence reason (Day 4)
+- [ ] R3 B: Top three model options per line: price, quality tier, trade-off (Day 4)
+- [ ] R4 B: Chart of what downgrade, caching, batch and routing each contribute (Day 4)
+- [ ] R5 B: Savings over $1,000 a month: Meterline shown prominently, call offered (Day 4)
+- [ ] R6 B: Savings under $50 a month, or already efficient: says so and invents nothing (Day 4)
+- [ ] R7 B: In that case, a "tell me when prices drop for my stack" signup (Day 4)
+- [ ] R8 B: Polished enough to screenshot and share (Day 4)
 
-## 5. Leads, storage, abuse protection
+## 5. Leads, storage and abuse protection
 
-- [ ] B Email asked only after results; optional company, role, spend band (Day 4)
-- [ ] A Real backend (Supabase) project created (Day 4)
-- [ ] A Transactional email with report link (Resend) sent for real (Day 4)
-- [ ] B Per-IP rate limit on lead form and LLM endpoint (Days 3 and 4)
-- [ ] B Maximum input length (Day 3)
-- [ ] B Hard $5 a day LLM spend cap, documented, including what happens when it is hit (Day 3)
+- [ ] L1 B: Email asked for only after results are shown (Day 4)
+- [ ] L2 B: Optional company name, role and monthly LLM spend band (Day 4)
+- [ ] L3 A: Stored in a real backend. Supabase planned, project not created (Day 4)
+- [ ] L4 A: Transactional email with a link to the report, sent for real (Day 4)
+- [ ] L5 B: Per-IP rate limit on the lead form (Day 4)
+- [ ] L6 B: Per-IP rate limit on the LLM endpoint (Day 3)
+- [ ] L7 B: Maximum input length on both (Days 3 and 4)
+- [ ] L8 B: A visitor cannot run up more than $5 a day on the LLM key (Day 3)
+- [ ] L9 B: Abuse choices documented, including what happens when the cap is hit (Day 3)
 
 ## 6. Shareable result URL
 
-- [ ] B Unique public URL per report (Day 4)
-- [ ] B Email and company stripped; models, volumes, savings shown; covered by a test (Day 4)
-- [ ] B Dynamic Open Graph image with the savings figure, plus X card tags (Day 4)
-- [ ] B Designed as a growth loop (Day 4)
+- [ ] S1 B: Unique public URL per report (Day 4)
+- [ ] S2 B: Email and company name stripped from the public version, with a test (Day 4)
+- [ ] S3 B: Models, volumes and savings shown (Day 4)
+- [ ] S4 B: Dynamic Open Graph image with the savings figure (Day 4)
+- [ ] S5 B: X card tags (Day 4)
+- [ ] S6 B: Designed as a growth loop: a reader of a shared report can start their own (Day 4)
 
 ## Constraints
 
-- [x] B Framework justified in `ARCHITECTURE.md`
-- [x] B TypeScript, strict mode (`tsconfig.json`)
-- [x] B No website builder or dashboard template
-- [ ] B Lighthouse mobile on the **deployed** URL: performance 85+, accessibility 90+, best practices 90+ (Day 6)
-- [ ] B No secrets in repo or client bundle (checked Days 3, 5, 6)
-- [ ] B No private or closed-source dependencies (Day 6 audit)
+- [x] K1 B: Allowed framework, justified. Evidence: Next.js, "Why this stack" in `ARCHITECTURE.md`
+- [x] K2 B: TypeScript. Evidence: `strict` in `tsconfig.json`
+- [x] K3 B: No website builder or prebuilt dashboard template. Evidence: hand-written components in `src/components`
+- [ ] K4 B: Lighthouse mobile on the **deployed** URL: performance 85+, accessibility 90+, best practices 90+ (Day 6)
+- [ ] K5 B: No secrets in the repo or client bundle (Days 3, 5 and 6)
+- [ ] K6 B: LLM calls go through the server (Day 3)
+- [ ] K7 B: No private dependencies or closed-source libraries (Day 6)
 
 ## Submission
 
-- [ ] A Public GitHub repo
-- [ ] A Deployed URL that opens for anyone
-- [ ] A Google Form submitted before the deadline
+- [ ] D1 A: Public GitHub repo containing every required file (blocked, see Day 1 status)
+- [ ] D2 A: Live URL that anyone can open (Day 6)
+- [ ] D3 A: Google Form submitted before the deadline (Day 6)
 
 ## Required files at the repo root
 
-- [ ] `README.md`: 2 to 3 sentence summary, 3+ screenshots, demo video link, quick start (install, run, deploy, env vars), 5 trade-offs under "Decisions", deployed URL
-- [ ] `ARCHITECTURE.md`: diagram, data flow, stack reasons, bounded LLM cost and latency, 10,000 reports a day. Drafted Day 1, finish as built
-- [ ] `BUILD_LOG.md`: exact format, one entry for each of 6 days, matches git history
-- [ ] `RETRO.md`: 5 answers, 150 to 400 words each, AI use disclosed (A)
-- [ ] `TESTS.md`: every test; 8+ total, 5+ engine including no double counting, 2+ LLM output validation
-- [ ] `.github/workflows/ci.yml`: lint, type-check, tests on push to main; latest commit green
-- [ ] `PRICING_SOURCES.md`: every price, official URL, date checked, exact format
-- [ ] `MODEL_TIERS.md`: tiers per task, source per placement, judgment calls noted
-- [ ] `PROMPTS.md`: full prompts, output schema, reasons, what did not work
-- [ ] `GTM.md`: 300 to 700 words
-- [ ] `UNIT_ECONOMICS.md`: 300 to 700 words, shows the math
-- [ ] `CUSTOMER_CONVERSATIONS.md`: three **real** conversations, 150 to 300 words each, 3+ direct quotes each (A)
-- [ ] `LANDING_COPY.md`: headline 10 words or fewer, subheadline 25 or fewer, CTA, social proof labelled as mocked, 5 FAQs
-- [ ] `METRICS.md`: 200 to 500 words, North Star, 3 input metrics, not daily active users
+### `README.md` (Day 6)
+
+- [ ] F1 B: 2 to 3 sentences on what it is and who it is for
+- [ ] F2 B: 3 or more screenshots
+- [ ] F3 A: Demo video link
+- [ ] F4 B: Quick start: install, run locally, deploy, environment variables
+- [ ] F5 B: "Decisions" section with 5 trade-offs and why
+- [ ] F6 B: Link to the deployed URL
+
+### `ARCHITECTURE.md` (drafted Day 1, finished as built)
+
+- [ ] F7 B: System diagram in Mermaid or ASCII
+- [ ] F8 B: Data flow from plain-English input to final report
+- [ ] F9 B: Why this stack
+- [ ] F10 B: How LLM cost and latency stay bounded
+- [ ] F11 B: What changes at 10,000 reports a day
+
+### `BUILD_LOG.md` (daily)
+
+- [ ] F12 A: One entry for each of the 6 days in the exact format, with real hours. A day off gets an entry with 0 hours and a reason
+- [ ] F13 B: Entries match the git history
+- [ ] F14 B: Assumptions recorded as they are made
+
+### `RETRO.md` (Day 6, 150 to 400 words per answer)
+
+- [ ] F15 A: Hardest bug: what was suspected, tried and worked
+- [ ] F16 A: A decision reversed, and what changed
+- [ ] F17 A: How the intake prompt evolved, with one input that broke an early version and the fix
+- [ ] F18 A: AI coding tools: which, for what, what was not trusted, and one mistake caught
+- [ ] F19 A: Self-rating 1 to 10 on discipline, code quality, design sense, problem-solving and product thinking, one sentence each
+
+### `TESTS.md` (Day 5)
+
+- [ ] F20 B: Every automated test listed: file, what it covers, how to run it
+- [ ] F21 B: 8 or more tests in total, all passing for a reviewer
+- [ ] F22 B: 5 or more on the cost engine, one proving levers are not double-counted
+- [ ] F23 B: 2 or more on validating LLM output
+
+### `.github/workflows/ci.yml` (Day 5)
+
+- [ ] F24 B: Lint, type-check and tests on every push to main
+- [ ] F25 B: Latest commit is green
+
+### `PRICING_SOURCES.md` (Day 2)
+
+- [ ] F26 B: Every price in the engine, with official URL and date checked, in the exact format
+- [ ] F27 B: Cache write and read prices in the same format
+
+### `MODEL_TIERS.md` (Day 2)
+
+- [ ] F28 B: Tiers per task type, with a source for each placement
+- [ ] F29 B: Notes on where judgement was used
+
+### `PROMPTS.md` (Day 3)
+
+- [ ] F30 B: Full prompts and output schema
+- [ ] F31 B: Why they are written that way, and what was tried and did not work
+
+### `GTM.md` (Day 5, 300 to 700 words)
+
+- [ ] F32 B: Exact target user: a job title at a company stage
+- [ ] F33 B: The moment they need it: what just happened and what they search for
+- [ ] F34 B: Where they spend time: specific communities, newsletters, Discord servers, X lists
+- [ ] F35 B: First 100 users in 30 days with no paid budget
+- [ ] F36 B: One channel only Meterline could use
+- [ ] F37 B: What good week-1 numbers look like
+
+### `UNIT_ECONOMICS.md` (Day 5, 300 to 700 words)
+
+- [ ] F38 B: What a converted customer is worth, with margin and contract size assumptions
+- [ ] F39 B: Acquisition cost for each channel in `GTM.md`
+- [ ] F40 B: Conversion rates needed from report to call to paying customer
+- [ ] F41 B: What must be true for $1M ARR in 18 months
+- [ ] F42 B: The math is shown
+
+### `CUSTOMER_CONVERSATIONS.md` (Day 5, 150 to 300 words each)
+
+- [ ] F43 A: Three **real** conversations of 10 to 15 minutes with people who pay for LLM APIs
+- [ ] F44 A: Each gives name or initials, role, company stage and approximate monthly LLM spend
+- [ ] F45 A: Each has 3 or more direct quotes
+- [ ] F46 A: Each gives the most surprising thing said and what it changed in the product
+
+### `LANDING_COPY.md` (Day 6)
+
+- [ ] F47 B: Headline of 10 words or fewer, subheadline of 25 or fewer
+- [ ] F48 B: Primary CTA copy
+- [ ] F49 B: Social proof block, labelled as mocked if it is
+- [ ] F50 B: FAQ with 5 questions, including "Is my data stored?" and "How accurate is this?"
+
+### `METRICS.md` (Day 6, 200 to 500 words)
+
+- [ ] F51 B: North Star metric and why. Not daily active users
+- [ ] F52 B: 3 input metrics that drive it
+- [ ] F53 B: What to instrument first
+- [ ] F54 B: What number would change the direction
 
 ## Git history
 
-- [ ] Commits on 5+ distinct calendar days: `git log --pretty=format:"%ad" --date=short | sort -u | wc -l`
-- [ ] Conventional Commits with meaningful messages
+- [ ] G1 B: Commits on 5 or more distinct calendar days in the window. 1 of 5 so far: `git log --pretty=format:"%ad" --date=short | sort -u | wc -l`
+- [ ] G2 B: Conventional Commits with meaningful messages, kept up to the last commit
+- [ ] G3 B: Commit each piece when it is finished, not in batches. Day 1 was committed in batches
+
+## Bonus (only after the MVP works end to end)
+
+- [ ] B1 B: Live spot-check: one real prompt, current and recommended answers side by side, tightly capped
+- [ ] B2 B: Usage import from an OpenAI or Anthropic CSV
+- [ ] B3 B: Price-change alerts that re-run saved reports
+- [ ] B4 B: Embeddable widget
+- [ ] B5 B: Launch post
 
 ## Landing page claims to verify before launch
 
-The Day 1 page describes the finished product. Each claim must be true before deployment.
+The page describes the finished product. Each claim must be true before deployment.
 
-- [ ] Every price is linked to its source
-- [ ] Inferred fields are marked and editable before pricing
-- [ ] The manual form works when the AI does not
-- [ ] Meterline's discount is kept out of the headline savings
-- [ ] Nothing is stored until a report is saved; the public link hides email and company name
-- [ ] Provider keys and prompts are never requested (revisit if the live spot-check bonus ships)
-- [ ] The report preview is replaced by, or checked against, real engine output
-- [ ] The main button leads to the full cost report, not only the token meter
+- [ ] V1 B: Every price is linked to its source
+- [ ] V2 B: Inferred fields are marked and editable before pricing
+- [ ] V3 B: The manual form works when the AI does not
+- [ ] V4 B: Meterline's discount is kept out of the headline savings
+- [ ] V5 B: Nothing is stored until a report is saved; the public link hides email and company name
+- [ ] V6 B: Provider keys and prompts are never requested (revisit if B1 ships)
+- [ ] V7 B: The report preview is replaced by, or checked against, real engine output
+- [ ] V8 B: The main button leads to the full cost report, not only the token meter
