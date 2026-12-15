@@ -107,4 +107,5 @@ The Day 1 page describes the finished product. Each claim must be true before de
 - [ ] Meterline's discount is kept out of the headline savings
 - [ ] Nothing is stored until a report is saved; the public link hides email and company name
 - [ ] Provider keys and prompts are never requested (revisit if the live spot-check bonus ships)
+- [ ] The report preview is replaced by, or checked against, real engine output
 - [ ] The main button leads to the full cost report, not only the token meter
