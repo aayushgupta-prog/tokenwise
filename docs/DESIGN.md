@@ -43,7 +43,7 @@ Reduced motion makes the wall change instantly and removes all movement. Without
 is visible. Headings and paragraphs never animate on scroll.
 
 **3D was considered and rejected.** `img2threejs` rebuilds a photographed object as Three.js code.
-There is no object here, and the library would cost more than the whole page's current scripts.
+There is no object here, and a 3D library would add weight for decoration only.
 
 **Accessibility.** The wall has a table with the exact values. Controls are at least 44px tall. Nothing
 shifts when a control is used. Data colours pass colour-blind separation and 3:1 contrast.
