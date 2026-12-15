@@ -28,12 +28,12 @@ export function StopSlider({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
-        <label htmlFor={id} className="text-on-petrol-muted">
+        <label htmlFor={id} className="text-muted">
           {label}
         </label>
         <output
           htmlFor={id}
-          className="text-lg font-semibold tabular-nums"
+          className="font-display text-xl font-medium tabular-nums"
           aria-hidden="true"
         >
           {format(value)}

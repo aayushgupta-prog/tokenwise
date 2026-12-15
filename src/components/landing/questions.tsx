@@ -1,4 +1,3 @@
-import { Plus } from "lucide-react";
 import { sectionIds, site } from "@/config/site";
 
 const questions = [
@@ -30,29 +29,24 @@ const questions = [
 
 export function Questions() {
   return (
-    <section
-      id={sectionIds.questions}
-      className="section-space scroll-mt-4 border-t border-line"
-    >
-      <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.7fr]">
-        <h2 className="text-title">Questions</h2>
-        <div>
+    <section id={sectionIds.questions} className="py-28 md:py-40">
+      <div className="wrap">
+        <h2 className="text-headline">Questions</h2>
+        <dl className="mt-12 md:mt-16">
           {questions.map(({ question, answer }) => (
-            <details
+            <div
               key={question}
-              className="group border-b border-line first:border-t"
+              className="grid gap-x-10 gap-y-2 border-t border-line-strong py-7 lg:grid-cols-12"
             >
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-xl font-semibold [&::-webkit-details-marker]:hidden">
+              <dt className="font-display text-xl font-medium lg:col-span-5">
                 {question}
-                <Plus
-                  aria-hidden="true"
-                  className="size-5 shrink-0 transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none"
-                />
-              </summary>
-              <p className="max-w-[62ch] pb-6 text-lg text-muted">{answer}</p>
-            </details>
+              </dt>
+              <dd className="max-w-[66ch] text-lg text-muted lg:col-span-7">
+                {answer}
+              </dd>
+            </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   );

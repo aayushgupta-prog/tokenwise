@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { ChoiceGroup } from "@/components/ui/choice-group";
 import { StopSlider } from "@/components/ui/stop-slider";
 import { sectionIds } from "@/config/site";
 import { formatCompact, formatFull } from "@/lib/format/number";
 import {
-  fitToSquares,
   measureTokenVolume,
   type RequestShape,
   type TokenParts,
 } from "@/lib/workload/token-volume";
-import { BOARD_SIZE, partStyles, RequestBoard } from "./request-board";
+import { RequestWall, WALL_ROWS } from "./request-wall";
 
 const requestStops = [
   1_000, 2_500, 5_000, 10_000, 20_000, 40_000, 75_000, 100_000, 250_000,
@@ -53,7 +53,18 @@ const examples: { name: string; shape: RequestShape }[] = [
   },
 ];
 
-const partKeys = Object.keys(partStyles) as (keyof TokenParts)[];
+const billingModes = [
+  { value: "sent", label: "As sent today" },
+  { value: "cached", label: "With caching" },
+] as const;
+
+type BillingMode = (typeof billingModes)[number]["value"];
+
+const partRows: { key: keyof TokenParts; label: string; swatch: string }[] = [
+  { key: "repeatedInput", label: "Repeated input", swatch: "bg-repeated" },
+  { key: "newInput", label: "New input", swatch: "bg-fresh" },
+  { key: "output", label: "Output", swatch: "bg-output" },
+];
 
 const formatShare = (share: number) => `${Math.round(share * 100)}%`;
 
@@ -63,128 +74,167 @@ function isSameShape(a: RequestShape, b: RequestShape): boolean {
   );
 }
 
+function describeRepetition(repeated: number, mode: BillingMode): string {
+  if (repeated === 0) {
+    return "No input repeats here, so prompt caching would save nothing.";
+  }
+  const amount = formatCompact(repeated);
+  return mode === "cached"
+    ? `Where caching is offered, nearly all of those ${amount} tokens can be billed at a lower rate.`
+    : `About ${amount} tokens a month are the same text, sent again with every request.`;
+}
+
 export function TokenMeter() {
   const [shape, setShape] = useState(examples[0].shape);
+  const [mode, setMode] = useState<BillingMode>("sent");
+  const [transition, setTransition] = useState<"sweep" | "direct">("sweep");
   const { perRequest, perMonth } = measureTokenVolume(shape);
-  const { tokensPerSquare, squares } = fitToSquares(perRequest, BOARD_SIZE);
+  const activeExample =
+    examples.find((example) => isSameShape(example.shape, shape))?.name ?? null;
 
-  const update = (field: keyof RequestShape) => (value: number) =>
+  const update = (field: keyof RequestShape) => (value: number) => {
+    setTransition("direct");
     setShape((current) => ({ ...current, [field]: value }));
+  };
 
   return (
     <section
       id={sectionIds.meter}
       aria-labelledby="meter-heading"
-      className="on-petrol scroll-mt-0 bg-petrol text-on-petrol"
+      className="overflow-x-clip border-y border-line"
     >
-      <div className="wrap grid gap-x-16 gap-y-10 py-10 md:py-14 lg:grid-cols-[1fr_1.45fr]">
-        <div>
-          <h2 id="meter-heading" className="text-2xl tracking-tight">
-            One request, drawn to scale
-          </h2>
-          <div
-            role="group"
-            aria-label="Example workloads"
-            className="mt-5 flex flex-wrap gap-2"
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
+        <h2 id="meter-heading" className="sr-only">
+          Token meter
+        </h2>
+        <ChoiceGroup
+          label="Example workloads"
+          options={examples.map(({ name }) => ({ value: name, label: name }))}
+          value={activeExample}
+          onChange={(name) => {
+            const example = examples.find((item) => item.name === name);
+            if (!example) return;
+            setTransition("sweep");
+            setShape(example.shape);
+          }}
+        />
+        <ChoiceGroup
+          label="How repeated input is billed"
+          options={billingModes}
+          value={mode}
+          onChange={(next) => {
+            setTransition("sweep");
+            setMode(next);
+          }}
+        />
+      </div>
+
+      <div className="wrap grid gap-x-12 gap-y-8 lg:grid-cols-12">
+        <div className="max-lg:-mr-(--gutter) lg:col-span-8">
+          <RequestWall
+            parts={perRequest}
+            cached={mode === "cached"}
+            transition={transition}
+          />
+        </div>
+        <div className="flex flex-col justify-between gap-6 lg:col-span-4 lg:pt-8 lg:pb-11">
+          <p
+            aria-live="polite"
+            className="min-h-[5lh] font-display text-title sm:min-h-[3lh] lg:min-h-[6lh]"
           >
-            {examples.map((example) => {
-              const active = isSameShape(example.shape, shape);
-              return (
-                <button
-                  key={example.name}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setShape(example.shape)}
-                  className={`min-h-11 cursor-pointer rounded-control border px-3.5 font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${
-                    active
-                      ? "border-on-petrol bg-on-petrol text-ink"
-                      : "border-on-petrol-muted/60 hover:bg-petrol-deep"
-                  }`}
-                >
-                  {example.name}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-6 grid gap-1">
-            <StopSlider
-              label="Requests a month"
-              stops={requestStops}
-              value={shape.requestsPerMonth}
-              format={formatFull}
-              onChange={update("requestsPerMonth")}
-            />
-            <StopSlider
-              label="Input tokens per request"
-              stops={inputStops}
-              value={shape.inputTokens}
-              format={formatFull}
-              onChange={update("inputTokens")}
-            />
-            <StopSlider
-              label="Input that repeats every time"
-              stops={shareStops}
-              value={shape.repeatedInputShare}
-              format={formatShare}
-              onChange={update("repeatedInputShare")}
-            />
-            <StopSlider
-              label="Output tokens per request"
-              stops={outputStops}
-              value={shape.outputTokens}
-              format={formatFull}
-              onChange={update("outputTokens")}
-            />
-          </div>
+            {describeRepetition(perMonth.repeatedInput, mode)}
+          </p>
+          <ul
+            aria-label="Colours in the wall"
+            className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted"
+          >
+            {partRows.map(({ key, label, swatch }) => (
+              <li key={key} className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`size-2.5 rounded-cell ${swatch}`}
+                />
+                {label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="wrap grid gap-x-20 gap-y-12 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-12">
+        <div className="grid content-start gap-x-12 gap-y-3 sm:grid-cols-2 lg:col-span-7">
+          <StopSlider
+            label="Requests a month"
+            stops={requestStops}
+            value={shape.requestsPerMonth}
+            format={formatFull}
+            onChange={update("requestsPerMonth")}
+          />
+          <StopSlider
+            label="Input tokens per request"
+            stops={inputStops}
+            value={shape.inputTokens}
+            format={formatFull}
+            onChange={update("inputTokens")}
+          />
+          <StopSlider
+            label="Input that repeats every time"
+            stops={shareStops}
+            value={shape.repeatedInputShare}
+            format={formatShare}
+            onChange={update("repeatedInputShare")}
+          />
+          <StopSlider
+            label="Output tokens per request"
+            stops={outputStops}
+            value={shape.outputTokens}
+            format={formatFull}
+            onChange={update("outputTokens")}
+          />
         </div>
 
-        <div className="flex flex-col">
-          <p className="min-h-[4lh] text-xl leading-snug font-semibold tracking-tight min-[375px]:min-h-[3lh] min-[375px]:text-2xl sm:min-h-[2lh] md:text-[1.75rem]">
-            {perMonth.repeatedInput > 0
-              ? `About ${formatCompact(perMonth.repeatedInput)} tokens a month are the same text, sent again with every request.`
-              : "No input repeats here, so prompt caching would save nothing."}
-          </p>
-          <div className="mt-6">
-            <RequestBoard squares={squares} />
-          </div>
-          <table className="mt-6 w-full text-left text-sm tabular-nums min-[375px]:text-[0.9375rem] sm:text-base">
-            <caption className="pb-3 text-left text-on-petrol-muted">
-              One square is {formatFull(tokensPerSquare)}{" "}
-              {tokensPerSquare === 1 ? "token" : "tokens"}, rounded up
+        <div className="lg:col-span-5">
+          <table className="w-full text-left text-sm tabular-nums min-[375px]:text-base">
+            <caption className="sr-only">
+              Tokens per request and per month
             </caption>
-            <thead className="text-sm text-on-petrol-muted">
+            <thead className="text-sm text-faint">
               <tr>
-                <th scope="col" className="py-2 font-medium">
+                <th scope="col" className="pb-3 font-medium">
                   Tokens
                 </th>
-                <th scope="col" className="py-2 text-right font-medium">
+                <th scope="col" className="pb-3 text-right font-medium">
                   Per request
                 </th>
-                <th scope="col" className="py-2 text-right font-medium">
+                <th scope="col" className="pb-3 text-right font-medium">
                   Per month
                 </th>
               </tr>
             </thead>
             <tbody>
-              {partKeys.map((part) => (
-                <tr key={part} className="border-t border-petrol-line">
-                  <th scope="row" className="py-2.5 font-medium">
+              {partRows.map(({ key, label, swatch }) => (
+                <tr key={key} className="border-t border-line">
+                  <th scope="row" className="py-3 font-medium">
                     <span
                       aria-hidden="true"
-                      className={`mr-2.5 inline-block size-3 rounded-square ${partStyles[part].fill}`}
+                      className={`mr-2.5 inline-block size-2.5 rounded-cell ${swatch}`}
                     />
-                    {partStyles[part].label}
+                    {label}
                   </th>
-                  <td className="py-2.5 text-right whitespace-nowrap">
-                    {formatFull(perRequest[part])}
+                  <td className="py-3 text-right">
+                    {formatFull(perRequest[key])}
                   </td>
-                  <td className="py-2.5 pl-3 text-right whitespace-nowrap">
-                    {formatCompact(perMonth[part])}
+                  <td className="py-3 pl-3 text-right whitespace-nowrap">
+                    {formatCompact(perMonth[key])}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <p className="mt-4 text-sm text-faint">
+            The wall shows {WALL_ROWS} requests. You send{" "}
+            {formatFull(shape.requestsPerMonth - WALL_ROWS)} more each month.
+          </p>
         </div>
       </div>
     </section>

@@ -5,8 +5,8 @@ export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <section className="wrap section-space">
-      <h1 className="text-title">This page does not exist</h1>
+    <section className="wrap py-28">
+      <h1 className="text-headline">This page does not exist</h1>
       <p className="mt-4 max-w-prose text-lead text-muted">
         The link may be mistyped, or the report it pointed to was removed.
       </p>

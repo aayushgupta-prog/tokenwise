@@ -1,56 +1,70 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+/* Static, because the request wall reads these from script. */
+@theme static {
+  --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-funnel-display), var(--font-sans);
 
-  /* Petrol carries the brand. Yellow means one thing: spend you could recover. */
-  --color-ink: #0b2f32;
-  --color-muted: #48646a;
-  --color-line: #cfdbdc;
-  --color-paper: #ffffff;
-  --color-mist: #edf3f3;
-  --color-petrol: #0f4a4c;
-  --color-petrol-deep: #0a3739;
-  --color-petrol-line: #34696b;
-  --color-on-petrol: #f2f8f7;
-  --color-on-petrol-muted: #b4cfcf;
+  /* Layers, from the page outwards. */
+  --color-ground: #090d16;
+  --color-surface: #0e1421;
+  --color-raised: #151d2e;
+  --color-line: #1e293c;
+  --color-line-strong: #31415d;
 
-  --color-repeated: #f5bd1f;
-  --color-fresh: #4aa9d1;
-  --color-output: #f27a55;
+  --color-ink: #eef3fb;
+  --color-muted: #a3b1c9;
+  --color-faint: #8392ad;
 
-  --text-display: clamp(2.5rem, 1.35rem + 5vw, 5.25rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.03em;
-  --text-title: clamp(1.875rem, 1.45rem + 1.9vw, 3rem);
-  --text-title--line-height: 1.06;
+  /* Mint means one thing: money you can reach, and the way to reach it. */
+  --color-mint: #35d6a8;
+  --color-mint-bright: #6ae9c4;
+  --color-on-mint: #04231a;
+
+  --color-repeated: #35d6a8;
+  --color-fresh: #5f7fc4;
+  --color-output: #dfe7f5;
+
+  --text-display: clamp(2.625rem, 1.2rem + 6vw, 6rem);
+  --text-display--line-height: 0.96;
+  --text-display--letter-spacing: -0.04em;
+  --text-headline: clamp(2.125rem, 1.35rem + 3.3vw, 4.25rem);
+  --text-headline--line-height: 1;
+  --text-headline--letter-spacing: -0.035em;
+  --text-title: clamp(1.625rem, 1.4rem + 0.95vw, 2.25rem);
+  --text-title--line-height: 1.12;
   --text-title--letter-spacing: -0.022em;
-  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
-  --text-lead--line-height: 1.5;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.55;
 
-  --radius-square: 2px;
-  --radius-control: 6px;
-  --radius-panel: 12px;
+  --radius-cell: 1.5px;
+  --radius-control: 7px;
+  --radius-frame: 10px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
   html {
+    color-scheme: dark;
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    scrollbar-color: var(--color-line-strong) var(--color-ground);
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background: var(--color-paper);
+    background: var(--color-ground);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
   }
 
   h1,
-  h2 {
-    font-stretch: 112%;
-    font-weight: 700;
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
     text-wrap: balance;
   }
 
@@ -58,13 +72,14 @@
     text-wrap: pretty;
   }
 
-  :focus-visible {
-    outline: 3px solid var(--color-ink);
-    outline-offset: 3px;
+  ::selection {
+    background: var(--color-mint);
+    color: var(--color-on-mint);
   }
 
-  .on-petrol :focus-visible {
-    outline-color: var(--color-on-petrol);
+  :focus-visible {
+    outline: 2px solid var(--color-mint-bright);
+    outline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -76,28 +91,83 @@
 
 @utility wrap {
   width: 100%;
-  max-width: 84rem;
+  max-width: var(--wrap-max);
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  padding-inline: var(--gutter);
 }
 
-@utility section-space {
-  padding-block: clamp(4.5rem, 9vw, 8.5rem);
-}
-
-/* The page's single entrance: the request is dealt onto the board once. */
-@utility deal-squares {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: deal-squares 900ms var(--ease-out) both;
+@layer base {
+  :root {
+    --wrap-max: 88rem;
+    --gutter: clamp(1.25rem, 4vw, 4rem);
   }
 }
 
-@keyframes deal-squares {
-  from {
-    clip-path: inset(0 100% 0 0);
+/*
+ * Reveals. Content is visible by default. <InView> marks a block "pending"
+ * only when script runs and the block is still below the screen.
+ */
+@layer components {
+  .draw-x {
+    transform-origin: left;
+    transition: transform 700ms var(--ease-out);
+    transition-delay: calc(var(--step, 0) * 70ms);
   }
-  to {
-    clip-path: inset(0 0 0 0);
+  [data-inview="pending"] .draw-x {
+    transform: scaleX(0);
+  }
+
+  .settle {
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 500ms var(--ease-out);
+    transition-delay: calc(var(--step, 0) * 55ms);
+  }
+  [data-inview="pending"] .settle {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  /* An underline that follows a phrase across line breaks. */
+  .trace {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 96%;
+    background-repeat: no-repeat;
+    background-size: 100% 1px;
+    transition:
+      color 200ms ease,
+      background-size 600ms var(--ease-out);
+    transition-delay: 0ms, calc(var(--step, 0) * 60ms);
+  }
+  [data-inview="pending"] .trace {
+    background-size: 0 1px;
+  }
+
+  .draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 900ms var(--ease-in-out);
+    transition-delay: calc(var(--step, 0) * 45ms);
+  }
+  [data-inview="pending"] .draw-path {
+    stroke-dashoffset: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .draw-x,
+    .draw-path,
+    .trace {
+      transition: none;
+    }
+    [data-inview="pending"] .draw-x {
+      transform: none;
+    }
+    [data-inview="pending"] .draw-path {
+      stroke-dashoffset: 0;
+    }
+    [data-inview="pending"] .settle {
+      transform: none;
+    }
   }
 }
 
@@ -105,6 +175,7 @@
   .slider {
     --fill: 0%;
     appearance: none;
+    display: block;
     width: 100%;
     height: 2.75rem;
     background: transparent;
@@ -112,46 +183,73 @@
   }
 
   .slider::-webkit-slider-runnable-track {
-    height: 4px;
-    border-radius: 2px;
+    height: 2px;
     background: linear-gradient(
       to right,
-      var(--color-on-petrol) var(--fill),
-      var(--color-petrol-line) var(--fill)
+      var(--color-ink) var(--fill),
+      var(--color-line-strong) var(--fill)
     );
   }
 
   .slider::-moz-range-track {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--color-petrol-line);
+    height: 2px;
+    background: var(--color-line-strong);
   }
 
   .slider::-moz-range-progress {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--color-on-petrol);
+    height: 2px;
+    background: var(--color-ink);
   }
 
   .slider::-webkit-slider-thumb {
     appearance: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-top: calc((4px - 1.25rem) / 2);
-    border-radius: 4px;
-    background: var(--color-on-petrol);
+    width: 0.75rem;
+    height: 1.5rem;
+    margin-top: calc((2px - 1.5rem) / 2);
+    border-radius: 3px;
+    background: var(--color-ink);
+    box-shadow: 0 0 0 5px var(--color-ground);
     transition: transform 160ms var(--ease-out);
   }
 
   .slider::-moz-range-thumb {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 0.75rem;
+    height: 1.5rem;
     border: 0;
-    border-radius: 4px;
-    background: var(--color-on-petrol);
+    border-radius: 3px;
+    background: var(--color-ink);
   }
 
   .slider:active::-webkit-slider-thumb {
-    transform: scale(1.15);
+    transform: scaleY(1.15);
+  }
+}
+
+@layer components {
+  .site-menu {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 160ms var(--ease-out),
+      display 160ms allow-discrete,
+      overlay 160ms allow-discrete;
+  }
+
+  .site-menu:popover-open {
+    opacity: 1;
+    transform: none;
+    transition-duration: 220ms;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-menu {
+      transform: none;
+    }
   }
 }

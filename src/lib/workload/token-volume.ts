@@ -64,12 +64,10 @@ export function measureTokenVolume(shape: RequestShape): TokenVolume {
   };
 }
 
-/** Yields 1, 2, 5, 10, 20, 50 ... so a square always stands for a round number. */
+/** Yields 1 to 9, then 10 to 90 ... so a square always stands for a round number. */
 function* roundScales(): Generator<number> {
   for (let magnitude = 1; ; magnitude *= 10) {
-    yield magnitude;
-    yield magnitude * 2;
-    yield magnitude * 5;
+    for (let digit = 1; digit <= 9; digit++) yield digit * magnitude;
   }
 }
 

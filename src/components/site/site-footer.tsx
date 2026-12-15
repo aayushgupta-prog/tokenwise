@@ -3,24 +3,24 @@ import { Logo } from "./logo";
 
 export function SiteFooter() {
   return (
-    <footer className="on-petrol bg-petrol-deep text-on-petrol">
-      <div className="wrap grid gap-8 py-12 md:grid-cols-[1fr_auto] md:items-start">
-        <div>
+    <footer className="border-t border-line-strong">
+      <div className="wrap grid gap-x-10 gap-y-8 py-12 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-5">
           <Logo />
-          <p className="mt-3 max-w-[52ch] text-on-petrol-muted">
-            A free tool from {site.company}. {site.company} is a fictional
-            company, created for a web development assignment.
+          <p className="mt-3 max-w-[46ch] text-muted">
+            A free tool from {site.company}, a fictional company created for a
+            web development assignment.
           </p>
         </div>
-        <nav aria-label="Footer">
-          <ul className="flex flex-col md:flex-row md:gap-7">
-            {navLinks.map((link) => (
-              <li key={link.href}>
+        <nav aria-label="Footer" className="lg:col-span-7">
+          <ul className="grid grid-cols-2 gap-x-8 sm:flex sm:flex-wrap lg:justify-end">
+            {navLinks.map(({ id, label }) => (
+              <li key={id}>
                 <a
-                  href={link.href}
-                  className="inline-flex min-h-11 items-center decoration-2 underline-offset-6 hover:underline"
+                  href={`/#${id}`}
+                  className="inline-flex min-h-11 items-center text-muted decoration-mint decoration-2 underline-offset-6 transition-colors duration-150 hover:text-ink hover:underline"
                 >
-                  {link.label}
+                  {label}
                 </a>
               </li>
             ))}
