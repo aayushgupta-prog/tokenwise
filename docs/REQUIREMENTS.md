@@ -33,14 +33,14 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ## 1. Workload input
 
-- [ ] W1 B: OpenAI (Day 2)
-- [ ] W2 B: Anthropic (Day 2)
-- [ ] W3 B: Google Gemini (Day 2)
-- [ ] W4 B: Mistral (Day 2)
-- [ ] W5 B: DeepSeek (Day 2)
-- [ ] W6 B: One open-weight model served by a hosted provider (Day 2)
-- [ ] W7 B: Flagship, mid-tier and smallest model within each provider (Day 2)
-- [ ] W8 B: Models current in submission week (Day 2, recheck Day 6)
+- [x] W1 B: OpenAI (Day 2). Evidence: `src/lib/catalogue/models.ts`
+- [x] W2 B: Anthropic (Day 2). Evidence: same file
+- [x] W3 B: Google Gemini (Day 2). Evidence: same file
+- [x] W4 B: Mistral (Day 2). Evidence: same file
+- [x] W5 B: DeepSeek (Day 2). Evidence: same file
+- [x] W6 B: One open-weight model served by a hosted provider (Day 2). Evidence: gpt-oss on Groq, Kimi and GLM on Together
+- [x] W7 B: Flagship, mid-tier and smallest model within each provider (Day 2). Evidence: `role` on each model, checked by a test. DeepSeek and Groq offer only two usable models each, so they have no mid-tier. `PRICING_SOURCES.md` says why
+- [x] W8 B: Models current in submission week (Day 2, recheck Day 6). Evidence: read from official pages on 2026-12-16
 - [ ] W9 B: A workload can have several lines (Day 3)
 - [ ] W10 B: Field: current provider and model (Day 3)
 - [ ] W11 B: Field: requests per month (Day 3)
@@ -67,16 +67,16 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ## 3. Cost engine
 
-- [ ] C1 B: Current monthly cost from published per-token prices (Day 2)
-- [ ] C2 B: Downgrade: cheapest models whose tier meets the requirement for that task type (Day 2)
-- [ ] C3 B: Prompt caching, with each provider's real cache pricing, including write costs (Day 2)
-- [ ] C4 B: Batch pricing on the share that can wait (Day 2)
-- [ ] C5 B: Routing, with the assumed split stated and justified (Day 2)
-- [ ] C6 B: Committed capacity at a flat 20% off list price, stated as an assumption (Day 2)
-- [ ] C7 B: Levers are not double-counted (Day 2)
+- [x] C1 B: Current monthly cost from published per-token prices (Day 2). Evidence: `src/lib/engine/cost.ts`, checked against hand-worked bills
+- [x] C2 B: Downgrade: cheapest models whose tier meets the requirement for that task type (Day 2). Evidence: `optimise.ts` and "model downgrade" tests
+- [x] C3 B: Prompt caching, with each provider's real cache pricing, including write costs (Day 2). Evidence: `cost.ts`. Includes write costs, minimum prefix and cache lifetime
+- [x] C4 B: Batch pricing on the share that can wait (Day 2). Evidence: `cost.ts` and its batch tests
+- [x] C5 B: Routing, with the assumed split stated and justified (Day 2). Evidence: `EASY_SHARE` in `assumptions.ts`, justified in `ARCHITECTURE.md`
+- [x] C6 B: Committed capacity at a flat 20% off list price, stated as an assumption (Day 2). Evidence: `committedSaving`, kept out of the optimised bill
+- [x] C7 B: Levers are not double-counted (Day 2). Evidence: "lever interaction" tests in `optimise.test.ts`
 - [ ] C8 B: Lever order shown, with the reason for it (Days 2 and 4)
-- [ ] C9 B: Recommendations use quality tiers per task type, each backed by a public source (Day 2)
-- [ ] C10 B: Every price traces to an official pricing page (Day 2)
+- [x] C9 B: Recommendations use quality tiers per task type, each backed by a public source (Day 2). Evidence: `MODEL_TIERS.md`, matched to the code by a test
+- [x] C10 B: Every price traces to an official pricing page (Day 2). Evidence: `PRICING_SOURCES.md`. A test matches each model's input and output price
 
 ## 4. Results page
 
@@ -163,7 +163,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 - [ ] F20 B: Every automated test listed: file, what it covers, how to run it
 - [ ] F21 B: 8 or more tests in total, all passing for a reviewer
-- [ ] F22 B: 5 or more on the cost engine, one proving levers are not double-counted
+- [x] F22 B: 5 or more on the cost engine, one proving levers are not double-counted. Evidence: `src/lib/engine/*.test.ts`
 - [ ] F23 B: 2 or more on validating LLM output
 
 ### `.github/workflows/ci.yml` (Day 5)
@@ -173,13 +173,13 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ### `PRICING_SOURCES.md` (Day 2)
 
-- [ ] F26 B: Every price in the engine, with official URL and date checked, in the exact format
-- [ ] F27 B: Cache write and read prices in the same format
+- [x] F26 B: Every price in the engine, with official URL and date checked, in the exact format. Evidence: `PRICING_SOURCES.md`
+- [x] F27 B: Cache write and read prices in the same format. Evidence: same file
 
 ### `MODEL_TIERS.md` (Day 2)
 
-- [ ] F28 B: Tiers per task type, with a source for each placement
-- [ ] F29 B: Notes on where judgement was used
+- [x] F28 B: Tiers per task type, with a source for each placement. Evidence: `MODEL_TIERS.md`
+- [x] F29 B: Notes on where judgement was used. Evidence: paragraphs marked "Judgement" in the same file
 
 ### `PROMPTS.md` (Day 3)
 
@@ -226,7 +226,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ## Git history
 
-- [ ] G1 B: Commits on 5 or more distinct calendar days in the window. 1 of 5 so far: `git log --pretty=format:"%ad" --date=short | sort -u | wc -l`
+- [ ] G1 B: Commits on 5 or more distinct calendar days in the window. 2 of 5 so far: `git log --pretty=format:"%ad" --date=short | sort -u | wc -l`
 - [ ] G2 B: Conventional Commits with meaningful messages, kept up to the last commit
 - [ ] G3 B: Commit each piece when it is finished, not in batches. Day 1 was committed in batches
 

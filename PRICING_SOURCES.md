@@ -53,7 +53,7 @@ if a model's price there does not match its line here.
 - Gemini 3.1 Pro Preview: input $2 / output $12 per 1M tokens, up to 200,000 input tokens — https://aistudio.google.com/docs/pricing — checked 2026-12-16
 - Gemini 3.1 Flash-Lite: input $0.25 / output $1.5 per 1M tokens — https://aistudio.google.com/docs/pricing — checked 2026-12-16
 - Prompt caching (read only, no write charge today): Carbon $0.2, Neon $0.15, Hydrogen $0.075, 3.5 Flash-Lite $0.03, 3.1 Pro Preview $0.2, 3.1 Flash-Lite $0.025 per 1M tokens — https://aistudio.google.com/docs/pricing — checked 2026-12-16
-- Caching rules: 4,096 input tokens minimum on Gemini 3 and 4, with no guaranteed lifetime — https://aistudio.google.com/docs/caching — checked 2026-12-16
+- Caching rules: 4,096 input tokens minimum on Gemini 3 and 4, with no guaranteed lifetime. We price automatic (implicit) caching, which has no storage fee; the hourly storage price Google lists is for explicit caches — https://aistudio.google.com/docs/caching — checked 2026-12-16
 - Batch: half price, including cached input. On 3.1 Pro Preview, cache hits stay at the standard cached rate — https://aistudio.google.com/docs/pricing — checked 2026-12-16
 - Long context, Gemini 3.1 Pro Preview: above 200,000 input tokens, input $4 / output $18, cache read $0.4 per 1M tokens — https://aistudio.google.com/docs/pricing — checked 2026-12-16
 - Announced change: from 2027-01-12, cache writes on Gemini 4 models will cost 1.25 times the input rate. Not applied yet — https://aistudio.google.com/docs/caching — checked 2026-12-16

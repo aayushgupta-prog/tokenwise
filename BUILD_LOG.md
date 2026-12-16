@@ -23,3 +23,24 @@ Facts recorded during the build:
 - TypeScript is pinned to 6.0 and ESLint to 9.39, because `eslint-config-next` does not support TypeScript 7 and some of its plugins do not accept ESLint 10.
 - An LLM cost product called Tokenwise already exists, so the name is undecided.
 - Not done on Day 1: the GitHub repo. Nothing has been pushed.
+
+## Day 2 — 2026-12-16
+
+**Hours worked:** _to be filled in by the author_
+
+**Shipped today:** A catalogue of 32 models from seven providers, with prices read from official pages. Quality tiers for six task types, each from one public benchmark. The cost engine, covering downgrade, routing, caching, batch and committed capacity. Tests prove that savings are counted once and that the documents match the code.
+
+**Learned:** _to be written by the author_
+
+**Stuck on:** _to be written by the author_
+
+**Tomorrow:** The workload form, saved across reloads, and the plain-English intake with validation, limits and a manual fallback.
+
+Assumptions made today: listed in `ARCHITECTURE.md`, `PRICING_SOURCES.md` and `MODEL_TIERS.md`.
+
+Facts recorded during the build:
+
+- Mistral's pricing page and API docs give different prices for Mistral Large. The engine uses the docs, which name the exact model.
+- Gemini 3.8 and 3.6 Flash are left out because their prices double on 2027-01-01.
+- Some models have no public score for a task, so the engine never recommends them there.
+- The first version of the engine suggested changing provider for a model at the same price. It now stays with the current provider when the cost is within 5%.

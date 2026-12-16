@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Day 1 design. Parts marked **planned** are not built yet. This file is updated as they land.
+Status: the catalogue and cost engine are built (Day 2). Parts marked **planned** are not built yet. This file is updated as they land.
 
 ## System
 
@@ -37,16 +37,46 @@ flowchart LR
 
 ## Lever order
 
-| Order | Lever              | Applied to                                  | Why here                                                                                                                             |
-| ----- | ------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 1     | Downgrade          | The whole line                              | It sets the prices every later lever depends on                                                                                      |
-| 2     | Routing            | Lines that keep their current model         | A line that moved has no expensive model left to route away from                                                                     |
-| 3     | Prompt caching     | Repeated input, at the resulting model rate | Caching on a replaced model is not a real saving                                                                                     |
-| 4     | Batch              | The share that can wait                     | Whether batch and cache discounts combine differs by provider, so the rule lives in the catalogue (to be checked from docs on Day 2) |
-| 5     | Committed capacity | The remaining bill                          | Shown separately: it needs a Meterline contract, so it never inflates the headline                                                   |
+| Order | Lever              | Applied to                                  | Why here                                                                                                 |
+| ----- | ------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1     | Downgrade          | The whole line                              | It sets the prices every later lever depends on                                                          |
+| 2     | Routing            | Lines that keep their current model         | A line that moved has no expensive model left to route away from                                         |
+| 3     | Prompt caching     | Repeated input, at the resulting model rate | Caching on a replaced model is not a real saving                                                         |
+| 4     | Batch              | The share that can wait                     | Whether batch and cache discounts combine differs by provider, so each model carries its own batch rates |
+| 5     | Committed capacity | The remaining bill                          | Shown separately: it needs a Meterline contract, so it never inflates the headline                       |
 
 Each lever receives the bill left by the one before it, and its saving is the difference. The savings
-therefore add up to `current - optimised` by construction, and a test will assert it.
+therefore add up to `current - optimised` by construction. Tests assert it, including for every model, task and
+quality setting in the real catalogue.
+
+## How the engine decides
+
+It prices three kinds of plan for each line: keep the current model, keep it and route easy requests, or
+move to a model that meets the required tier. Each plan gets caching and batch if they lower its bill.
+The cheapest plan wins, with two limits:
+
+- A change must beat the optimised current setup by 10%, because a new model means new prompts and testing.
+- A model from the current provider wins if it costs within 5% of the cheapest.
+
+Legacy models can be priced as a starting point but are never recommended. Discounts the user already
+has are in their current bill and are not counted as savings.
+
+## Assumptions
+
+These are our judgement, not published facts. They live in `src/lib/engine/assumptions.ts`, or in the
+catalogue where they describe one provider.
+
+| Assumption                          | Value                                                                           | Why                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Easy requests sent to a small model | Classification 50%, summarisation 40%, chat 30%, RAG 30%, code 20%, agentic 10% | Highest where answers are short and easy to check, lowest where an early mistake spoils later steps |
+| Router's small model                | One tier below the requirement, never below basic                               | Easy requests tolerate one step down, not two                                                       |
+| Cache hit rate                      | Depends on traffic and cache lifetime, at most 90%                              | A prefix expires between requests on quiet traffic, so caching can cost more than it saves          |
+| Request timing                      | Random arrivals at a steady average rate                                        | Real traffic has peaks, which would raise the hit rate                                              |
+| Caching in batch jobs               | Same hit rate as live traffic                                                   | Providers describe it as best effort                                                                |
+| Committed capacity                  | 20% off what is left                                                            | The brief's flat 20% off list price, assumed to apply equally to cached and batch rates             |
+| Tokens after a switch               | Unchanged                                                                       | Tokenisers and reasoning length differ between models, so a real bill will vary                     |
+
+When a user must stay on a frontier model, routing is offered as an option but left out of the total.
 
 ## Why this stack
 
@@ -84,6 +114,8 @@ src/components/ui/       shared, product-agnostic controls
 src/components/site/     header, footer, logo
 src/components/landing/  landing page sections
 src/config/              product name, navigation
-src/lib/                 pure logic with tests beside it
+src/lib/catalogue/       models, prices and quality tiers
+src/lib/engine/          cost engine and its assumptions
+src/lib/                 other pure logic, with tests beside it
 docs/                    working documents, not required by the brief
 ```
