@@ -118,6 +118,18 @@
       scroll-behavior: auto;
     }
   }
+
+  /* While Lenis smooths the wheel, the browser must not smooth it again. */
+  html.lenis {
+    scroll-behavior: auto;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
 }
 
 @utility wrap {

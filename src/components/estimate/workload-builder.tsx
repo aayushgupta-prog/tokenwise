@@ -5,6 +5,7 @@ import { animate } from "animejs/animation";
 import { stagger } from "animejs/utils";
 import { useEffect, useRef, useState } from "react";
 import { easeOut, useAnimeScope } from "@/components/motion/anime";
+import { scrollToAndFocus } from "@/components/motion/scroll";
 import { ResultsReport } from "@/components/results/results-report";
 import { Button } from "@/components/ui/button";
 import { optimiseWorkload } from "@/lib/engine/optimise";
@@ -114,12 +115,15 @@ export function WorkloadBuilder() {
   useEffect(() => {
     const target = focusTarget.current;
     focusTarget.current = null;
-    if (target === "lines") linesHeading.current?.focus();
-    if (target === "error") {
-      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-    }
-    if (target === "summary")
-      document.getElementById("summary-heading")?.focus();
+    const element =
+      target === "lines"
+        ? linesHeading.current
+        : target === "error"
+          ? document.querySelector<HTMLElement>('[aria-invalid="true"]')
+          : target === "summary"
+            ? document.getElementById("summary-heading")
+            : null;
+    if (element) scrollToAndFocus(element);
   });
 
   // After an AI fill, the guessed values light up one after another, so the

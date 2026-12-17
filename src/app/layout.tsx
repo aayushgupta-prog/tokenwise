@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { site } from "@/config/site";
@@ -56,6 +57,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <SmoothScroll />
       </body>
     </html>
   );
