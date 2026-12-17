@@ -1,15 +1,15 @@
 # Architecture
 
-Status: the catalogue and cost engine are built (Day 2). Parts marked **planned** are not built yet. This file is updated as they land.
+Status: the catalogue and cost engine (Day 2), and the workload form with plain-English intake (Day 3), are built. Parts marked **planned** are not built yet. This file is updated as they land.
 
 ## System
 
 ```mermaid
 flowchart LR
   visitor([Visitor]) --> landing[Landing page<br/>token meter]
-  landing --> form[Workload form<br/>planned]
-  form -- description --> intake[Intake route<br/>planned]
-  intake -- guarded call --> llm[(LLM provider)]
+  landing --> form[Workload form<br/>saved in the browser]
+  form -- description --> intake[Intake route<br/>/api/intake]
+  intake -- guarded call --> llm[(Claude API)]
   llm -- JSON --> schema{Zod schema}
   schema -- valid --> review[Review and edit<br/>inferred fields marked]
   schema -- invalid, slow or capped --> form
@@ -26,10 +26,13 @@ flowchart LR
 ## Data flow: from a sentence to a report
 
 1. The visitor describes their workload, or fills in the form directly.
-2. The intake route checks input length, the per-IP limit and the daily spend cap, then calls the LLM.
-3. The reply is parsed with the same Zod schema the form uses. Anything that fails goes to the manual
-   form with a message. Model output is treated as untrusted input.
-4. The visitor reviews every field. Inferred values are marked. No cost is calculated before this.
+2. The intake route checks input length, then the per-IP limit, then reserves the call's worst-case
+   cost against the daily budget, and only then calls the LLM once.
+3. The reply is checked with a strict Zod schema: known models, whole numbers, percentages from 0 to
+   100, and requests that fit the context window. Anything that fails goes to the manual form with a
+   message. Model output is treated as untrusted input, and the browser checks the route's answer again.
+4. The visitor reviews every field. Values the description did not state are marked "Our guess" until
+   edited. No cost is calculated before the visitor presses Calculate savings.
 5. The engine, a pure function of workload and catalogue, returns costs, lever savings and reasons.
 6. Saving stores the workload, the result and the catalogue version. The server recomputes the result
    instead of trusting totals sent by the browser.
@@ -84,21 +87,55 @@ When a user must stay on a frontier model, routing is offered as an option but l
   and the LLM key needs a server. One deployable covers both. A Vite SPA would need a second service.
 - **Tailwind CSS with our own tokens.** Colours, type and radii are defined once in
   `src/app/globals.css`. No component kit, so the share image and the page look like one product.
-- **Zod (planned).** One schema for the form, the LLM output and the API.
+- **Zod.** Checks the LLM output, the route's answer in the browser, and drafts restored from storage.
+  The same schema, converted to JSON Schema, is the structured output format sent to the API.
+- **Anthropic SDK.** The official client, called only on the server. The key never reaches the browser.
 - **Supabase (planned).** Postgres with row-level security, so the split between public reports and
   private leads is enforced by the database as well as by code.
-- **Vitest now, Playwright later.** The engine is pure, so most risk is covered by fast unit tests.
+- **Vitest and Playwright.** The engine and intake logic are pure, so most risk is covered by fast unit
+  tests. Playwright checks what only a browser can: the form surviving a reload, and each fallback.
+  It runs the installed Chrome against a production build, with the AI off and its replies stubbed.
 
 Version notes: TypeScript is pinned to 6.0 and ESLint to 9.39. `eslint-config-next` 16.5 does not
 support TypeScript 7, and several of its plugins do not yet accept ESLint 10.
 
-## Bounding LLM cost and latency (planned for Day 3)
+## Bounding LLM cost and latency
 
-- The LLM is called in one place, once per submission, with capped input and output length.
-- A hard timeout, then the manual form. No automatic retry loops.
-- Per-IP rate limit, plus a shared daily budget. The worst-case cost of a call is reserved
-  **before** it is made, so parallel requests cannot overshoot $5. If the budget store is unreachable,
-  the route refuses the call and the form still works.
+The LLM is called in one place, `src/lib/intake/server.ts`, once per press of "Fill in the form".
+
+- **Input.** At most 2,000 characters, checked in the browser and again on the server. Request bodies
+  over 16 KB are refused.
+- **Output.** At most 4,096 tokens, thinking included, at low effort.
+- **Time.** 25 seconds, one attempt, no retries. The browser gives up at 35 seconds.
+- **Money.** Before each call the route reserves the most that call could cost: every byte of input
+  priced as a token, plus the full output allowance, at the model's catalogue price. Calls run only
+  while reservations and real spend together stay under the daily budget, so requests arriving at the
+  same moment cannot overshoot it. When the call ends, the reservation becomes the real cost from the
+  usage report. If no usage comes back, after a timeout for example, the full reservation stays spent.
+- **Budget.** $4.50 a UTC day by default, set by `INTAKE_DAILY_BUDGET_USD`, and never above $5 whatever
+  it is set to. On Claude Opus 5.5 the worst case is about $0.12 a call, so at least 36 calls fit in a
+  day, and more in practice because most calls cost far less than the worst case.
+
+### Abuse protection, and what a visitor sees
+
+| Limit                               | Value                  | When it is hit                                                                   |
+| ----------------------------------- | ---------------------- | -------------------------------------------------------------------------------- |
+| Description length                  | 2,000 characters       | The box stops accepting text. The server refuses longer text with 413            |
+| Per address, per minute             | 3 calls                | 429 with Retry-After. The page says when to try again and offers the form        |
+| Per address, per day                | 20 calls               | The same                                                                         |
+| Daily budget                        | $4.50, at most $5      | 503. The page says the helper has used today's budget and resets at midnight UTC |
+| No key, or AI turned off            | `INTAKE_ENABLED=false` | 503. The page says the helper is off. The form works the same                    |
+| Timeout, failed call, invalid reply | 25 seconds             | The page names what happened, and adds an empty line if the form has none        |
+
+The visitor's address is the first entry of `x-forwarded-for`, which the hosting platform sets. If a
+host passes on a forged value, a visitor could dodge the per-address limits, but not the budget,
+which everyone shares.
+
+**Known gap.** Counts and spend are kept in the server's memory. That is exact on one server, but a
+host that runs several instances gives each its own count and its own budget. Until the shared store
+planned for reports (Supabase) holds them, the cap is only guaranteed with one instance. As a backstop
+independent of this code, the API key should also have a monthly spend limit set in the Anthropic
+Console.
 
 ## At 10,000 reports a day
 
@@ -116,6 +153,10 @@ src/components/landing/  landing page sections
 src/config/              product name, navigation
 src/lib/catalogue/       models, prices and quality tiers
 src/lib/engine/          cost engine and its assumptions
+src/lib/workload/        form state, validation and saved drafts
+src/lib/intake/          intake prompt, output checks, abuse guard, server call
+src/components/estimate/ the workload form page
+e2e/                     browser tests
 src/lib/                 other pure logic, with tests beside it
 docs/                    working documents, not required by the brief
 ```

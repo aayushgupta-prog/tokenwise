@@ -92,6 +92,20 @@ if a model's price there does not match its line here.
 - Caching rules: entries last about an hour, best effort, and the minimum varies by model — https://docs.together.ai/docs/inference/chat/prompt-caching — checked 2026-12-16
 - Batch: no discount on chat models. Only two speech models are discounted — https://docs.together.ai/docs/inference/batch/overview — checked 2026-12-16
 
+## Which providers cache without being asked
+
+The form assumes caching is already in a visitor's bill when their provider caches automatically, so
+that saving is not offered back to them. The visitor can change it. Each page below was read on
+2026-12-17 from the copy saved on 2026-12-16.
+
+- OpenAI: automatic. "Prompt caching is enabled by default for supported OpenAI models" — https://developers.openai.com/api/docs/guides/prompt-caching
+- Anthropic: not automatic. A request must include `cache_control` — https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+- Google: automatic for implicit caching, which is the kind we price — https://aistudio.google.com/docs/caching
+- Mistral: not automatic. Requests opt in with `prompt_cache_key` — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching
+- DeepSeek: automatic, on by default for all users — https://api-docs.deepseek.com/guides/kv_cache
+- Groq: automatic for requests that share a prefix — https://console.groq.com/docs/prompt-caching
+- Together AI: automatic, with no setting to turn it on — https://docs.together.ai/docs/inference/chat/prompt-caching
+
 ## How we turn published prices into engine prices
 
 - **DeepSeek is blended.** Traffic is assumed to be even across the week, so 35 of 168 hours are billed

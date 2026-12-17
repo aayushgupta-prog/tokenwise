@@ -41,29 +41,29 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [x] W6 B: One open-weight model served by a hosted provider (Day 2). Evidence: gpt-oss on Groq, Kimi and GLM on Together
 - [x] W7 B: Flagship, mid-tier and smallest model within each provider (Day 2). Evidence: `role` on each model, checked by a test. DeepSeek and Groq offer only two usable models each, so they have no mid-tier. `PRICING_SOURCES.md` says why
 - [x] W8 B: Models current in submission week (Day 2, recheck Day 6). Evidence: read from official pages on 2026-12-16
-- [ ] W9 B: A workload can have several lines (Day 3)
-- [ ] W10 B: Field: current provider and model (Day 3)
-- [ ] W11 B: Field: requests per month (Day 3)
-- [ ] W12 B: Fields: average input tokens and output tokens per request (Day 3)
-- [ ] W13 B: Field: task type, one of chat, classification/extraction, summarisation, code generation, RAG/Q&A, agentic/multi-step (Day 3)
-- [ ] W14 B: Field: quality, one of "must stay frontier", "good enough is fine", "cheapest that works" (Day 3)
-- [ ] W15 B: Field: share of input that is a repeated prefix (Day 3)
-- [ ] W16 B: Field: share of requests that can wait up to 24 hours (Day 3)
-- [ ] W17 B: Form state survives a page reload, with a browser test (Day 3, recheck Day 6)
+- [x] W9 B: A workload can have several lines (Day 3). Evidence: "Add a line" on `/estimate`, up to 10, each priced by `optimiseWorkload`
+- [x] W10 B: Field: current provider and model (Day 3). Evidence: model list grouped by provider in `line-editor.tsx`
+- [x] W11 B: Field: requests per month (Day 3). Evidence: same file, checked by `validateDraft`
+- [x] W12 B: Fields: average input tokens and output tokens per request (Day 3). Evidence: same file, checked against the context window
+- [x] W13 B: Field: task type, one of chat, classification/extraction, summarisation, code generation, RAG/Q&A, agentic/multi-step (Day 3). Evidence: task list from `TASKS`
+- [x] W14 B: Field: quality, one of "must stay frontier", "good enough is fine", "cheapest that works" (Day 3). Evidence: `QUALITIES` in `draft.ts`
+- [x] W15 B: Field: share of input that is a repeated prefix (Day 3). Evidence: "Repeated input" field
+- [x] W16 B: Field: share of requests that can wait up to 24 hours (Day 3). Evidence: "Can wait a day" field
+- [x] W17 B: Form state survives a page reload, with a browser test (Day 3, recheck Day 6). Evidence: "keeps the workload after a page reload" in `e2e/workload.spec.ts`, which fails when saving is disabled
 
 ## 2. Plain-English intake
 
-- [ ] I1 B: Text box for a description in the visitor's own words (Day 3)
-- [ ] I2 B: An LLM turns it into workload lines, using structured or JSON output (Day 3)
-- [ ] I3 B: Output validated against a schema in code (Day 3)
-- [ ] I4 B: Extracted fields can be reviewed and edited before any cost is shown (Day 3)
-- [ ] I5 B: Inferred values are marked (Day 3)
-- [ ] I6 B: Failed call falls back to the manual form with a clear message (Day 3)
-- [ ] I7 B: Timeout falls back the same way (Day 3)
-- [ ] I8 B: Invalid data falls back the same way (Day 3)
-- [ ] I9 B: The tool works with AI turned off (Day 3)
+- [x] I1 B: Text box for a description in the visitor's own words (Day 3). Evidence: "Describe it" on `/estimate`
+- [ ] I2 B: An LLM turns it into workload lines, using structured or JSON output (Day 3). Built in `src/lib/intake/server.ts` with a JSON schema output format, but not yet run against the live API
+- [x] I3 B: Output validated against a schema in code (Day 3). Evidence: `readIntakeOutput` and `validate.test.ts`
+- [x] I4 B: Extracted fields can be reviewed and edited before any cost is shown (Day 3). Evidence: lines fill the editable form, and nothing is priced until "Calculate savings". Browser test checks no estimate appears first
+- [x] I5 B: Inferred values are marked (Day 3). Evidence: "Our guess" tags until edited, checked in the browser test
+- [x] I6 B: Failed call falls back to the manual form with a clear message (Day 3). Evidence: `extract.test.ts` and the "AI call fails" browser test
+- [x] I7 B: Timeout falls back the same way (Day 3). Evidence: two timeout tests in `extract.test.ts`, one where the call ignores cancellation
+- [x] I8 B: Invalid data falls back the same way (Day 3). Evidence: `validate.test.ts` and the "fails the schema" browser test
+- [x] I9 B: The tool works with AI turned off (Day 3). Evidence: the browser tests run with `INTAKE_ENABLED=false`
 - [ ] I10 B: Costs and recommendations are deterministic code, with no LLM (Days 2 to 4)
-- [ ] I11 A: Tested with a live key (Day 3)
+- [ ] I11 A: Tested with a live key (Day 3). Waiting on an Anthropic API key
 
 ## 3. Cost engine
 
@@ -96,10 +96,10 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [ ] L3 A: Stored in a real backend. Supabase planned, project not created (Day 4)
 - [ ] L4 A: Transactional email with a link to the report, sent for real (Day 4)
 - [ ] L5 B: Per-IP rate limit on the lead form (Day 4)
-- [ ] L6 B: Per-IP rate limit on the LLM endpoint (Day 3)
-- [ ] L7 B: Maximum input length on both (Days 3 and 4)
-- [ ] L8 B: A visitor cannot run up more than $5 a day on the LLM key (Day 3)
-- [ ] L9 B: Abuse choices documented, including what happens when the cap is hit (Day 3)
+- [ ] L6 B: Per-IP rate limit on the LLM endpoint (Day 3). Built and tested in `guard.ts`, 3 a minute and 20 a day. Holds per server instance until the shared store exists (Day 4)
+- [ ] L7 B: Maximum input length on both (Days 3 and 4). Intake done: 2,000 characters, checked in the browser and on the server. Lead form on Day 4
+- [ ] L8 B: A visitor cannot run up more than $5 a day on the LLM key (Day 3). Worst-case reservation built and tested in `guard.ts`. Same per-instance gap as L6, and the key should also get a Console spend limit
+- [x] L9 B: Abuse choices documented, including what happens when the cap is hit (Day 3). Evidence: "Abuse protection" in `ARCHITECTURE.md`
 
 ## 6. Shareable result URL
 
@@ -117,7 +117,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [x] K3 B: No website builder or prebuilt dashboard template. Evidence: hand-written components in `src/components`
 - [ ] K4 B: Lighthouse mobile on the **deployed** URL: performance 85+, accessibility 90+, best practices 90+ (Day 6)
 - [ ] K5 B: No secrets in the repo or client bundle (Days 3, 5 and 6)
-- [ ] K6 B: LLM calls go through the server (Day 3)
+- [x] K6 B: LLM calls go through the server (Day 3). Evidence: `/api/intake`. A search of the built client bundle found no key, endpoint or prompt text
 - [ ] K7 B: No private dependencies or closed-source libraries (Day 6)
 
 ## Submission
@@ -164,7 +164,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [ ] F20 B: Every automated test listed: file, what it covers, how to run it
 - [ ] F21 B: 8 or more tests in total, all passing for a reviewer
 - [x] F22 B: 5 or more on the cost engine, one proving levers are not double-counted. Evidence: `src/lib/engine/*.test.ts`
-- [ ] F23 B: 2 or more on validating LLM output
+- [x] F23 B: 2 or more on validating LLM output. Evidence: 14 tests in `src/lib/intake/validate.test.ts`
 
 ### `.github/workflows/ci.yml` (Day 5)
 
@@ -183,8 +183,8 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ### `PROMPTS.md` (Day 3)
 
-- [ ] F30 B: Full prompts and output schema
-- [ ] F31 B: Why they are written that way, and what was tried and did not work
+- [x] F30 B: Full prompts and output schema. Evidence: `PROMPTS.md`, matched to the code by a test
+- [ ] F31 B: Why they are written that way, and what was tried and did not work. The reasons are written. What failed on real descriptions needs a live key
 
 ### `GTM.md` (Day 5, 300 to 700 words)
 
@@ -226,7 +226,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ## Git history
 
-- [ ] G1 B: Commits on 5 or more distinct calendar days in the window. 2 of 5 so far: `git log --pretty=format:"%ad" --date=short | sort -u | wc -l`
+- [ ] G1 B: Commits on 5 or more distinct calendar days in the window. 3 of 5 so far: `git log --pretty=format:"%ad" --date=short | sort -u | wc -l`
 - [ ] G2 B: Conventional Commits with meaningful messages, kept up to the last commit
 - [ ] G3 B: Commit each piece when it is finished, not in batches. Day 1 was committed in batches
 
@@ -243,10 +243,10 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 The page describes the finished product. Each claim must be true before deployment.
 
 - [ ] V1 B: Every price is linked to its source
-- [ ] V2 B: Inferred fields are marked and editable before pricing
-- [ ] V3 B: The manual form works when the AI does not
+- [x] V2 B: Inferred fields are marked and editable before pricing. Evidence: the "marks guessed values" browser test
+- [x] V3 B: The manual form works when the AI does not. Evidence: the fallback browser tests
 - [ ] V4 B: Meterline's discount is kept out of the headline savings
 - [ ] V5 B: Nothing is stored until a report is saved; the public link hides email and company name
 - [ ] V6 B: Provider keys and prompts are never requested (revisit if B1 ships)
 - [ ] V7 B: The report preview is replaced by, or checked against, real engine output
-- [ ] V8 B: The main button leads to the full cost report, not only the token meter
+- [ ] V8 B: The main button leads to the full cost report, not only the token meter. It now opens `/estimate`, which shows headline figures. The full report is Day 4

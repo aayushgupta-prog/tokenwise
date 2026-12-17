@@ -44,3 +44,26 @@ Facts recorded during the build:
 - Gemini 3.8 and 3.6 Flash are left out because their prices double on 2027-01-01.
 - Some models have no public score for a task, so the engine never recommends them there.
 - The first version of the engine suggested changing provider for a model at the same price. It now stays with the current provider when the cost is within 5%.
+
+## Day 3 — 2026-12-17
+
+**Hours worked:** _to be filled in by the author_
+
+**Shipped today:** The `/estimate` page: a workload form with any number of lines, saved in the browser and restored after a reload. A plain-English box that asks Claude to fill in the form, checks the answer with Zod, and marks every value it guessed. Every failure, including the AI being off, falls back to the manual form with a message. The intake route has a length limit, per-address limits and a daily budget that reserves each call's worst-case cost first. 38 unit tests cover the intake and 12 browser tests cover the form on desktop and phone.
+
+**Learned:** _to be written by the author_
+
+**Stuck on:** _to be written by the author_
+
+**Tomorrow:** The full results page, the lead form with Supabase and Resend, the shared public report with its preview image, and moving the intake limits to the shared store.
+
+Assumptions made today: listed in `PROMPTS.md` (rules of thumb in the prompt, the default model) and `ARCHITECTURE.md` (limits and budget).
+
+Facts recorded during the build:
+
+- OpenAI, Google, DeepSeek, Groq and Together cache automatically. Anthropic and Mistral need the request to ask. The form uses this to decide whether caching is already in the bill. Sources are in `PRICING_SOURCES.md`.
+- The SDK's `messages.parse()` throws on malformed JSON and loses the token usage, which the spend cap needs. The route uses `messages.create()` with the same output format instead.
+- On Claude Opus 5.5 one intake call can cost at most about $0.12, so a $4.50 budget always allows at least 36 calls a day.
+- Playwright's cached browsers did not match the installed version, so the browser tests use the installed Chrome instead of downloading new ones.
+- Next.js adds its own `role="alert"` element for route announcements, so tests look for the form's alert inside `main`.
+- Not done on Day 3: a live call to the API, because there is no key yet. The limits are kept in server memory, which holds for one server instance only.
