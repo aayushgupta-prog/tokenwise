@@ -370,6 +370,18 @@
     color: var(--color-faint);
   }
 
+  /* The hero's token stream: the still picture until the live one is drawn. */
+  .hero-stream > * {
+    transition: opacity 1200ms var(--ease-out);
+  }
+  .hero-stream canvas,
+  .hero-stream[data-live] svg {
+    opacity: 0;
+  }
+  .hero-stream[data-live] canvas {
+    opacity: 1;
+  }
+
   /* Hero headline lines rise out of their own line box once, on load. */
   .rise-line {
     display: block;
