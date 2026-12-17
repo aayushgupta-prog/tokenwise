@@ -3,6 +3,7 @@ import { sectionIds } from "@/config/site";
 import { MODELS, PRICES_CHECKED_ON, PROVIDERS } from "@/lib/catalogue";
 import { formatCalendarDate } from "@/lib/format/date";
 import type { CSSProperties } from "react";
+import { ProofCount } from "./proof-count";
 
 const stages = [
   { name: "Your sentence", owner: "You" },
@@ -33,8 +34,11 @@ const checkedOn = formatCalendarDate(PRICES_CHECKED_ON);
 
 /** Proof that can be checked: counted from the catalogue, not written by hand. */
 const proof = [
-  { figure: String(MODELS.length), label: "models priced" },
-  { figure: String(providers.length), label: "providers, each linked" },
+  { figure: <ProofCount value={MODELS.length} />, label: "models priced" },
+  {
+    figure: <ProofCount value={providers.length} />,
+    label: "providers, each linked",
+  },
   { figure: checkedOn, label: "prices last checked" },
 ];
 
