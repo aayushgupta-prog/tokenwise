@@ -1,8 +1,10 @@
 # Design decisions
 
-Third pass, 2026-12-17: glass surfaces, an estimate workspace and the full results view. The second
-direction (2026-12-15) replaced a light page with petrol bands; the reasons are in
-[DESIGN_AUDIT.md](DESIGN_AUDIT.md). The idea and the honesty rules below did not change.
+Fourth pass, 2026-12-18: a quieter, ledger-like direction, inspired by the restraint of established
+financial products rather than by any one brand. The glass pass (2026-12-17) gave depth to almost
+every surface; this pass keeps depth for the header and lets type, space and one accent do the work.
+Earlier directions and their reasons are in [DESIGN_AUDIT.md](DESIGN_AUDIT.md). The idea and the
+honesty rules below did not change.
 
 **Idea: show the repetition.** Every row of the hero wall is one request. The repeated prompt lines up
 into a solid slab, while the new text and the answers have ragged ends. The waste is visible before
@@ -15,59 +17,73 @@ repeats a literal prompt.
   says so, and the average is preserved and tested. Hovering a row names only the exact repeated part.
 - The report preview is labelled as made-up, names no real model, and derives its totals from its
   lines, so it always adds up.
+- The proof row on the light section is counted from the catalogue at build time: the number of
+  models, the providers (each linked to its own price page) and the date prices were checked. Nothing
+  in it is typed by hand, and there are no customer logos or quotes because there are no customers.
 - The results page shows the engine's own output and nothing else. The Meterline commitment saving is
   shown apart and never added to a headline figure. Savings under $50 a month are said plainly.
 - The savings diagrams carry no figures.
 
+## Colour
+
+Two neutrals carry the page and one accent carries meaning. **Indigo means money you can save**: the
+one main button on a screen, saving bars, saving figures, the repeated tokens in the wall, guessed
+values to check, and keyboard focus. Cards, borders, icons, labels and the navigation stay neutral.
+
+| Token                   | Value                           | Job                                         |
+| ----------------------- | ------------------------------- | ------------------------------------------- |
+| Ground, surface, raised | `#15151e`, `#1d1d28`, `#262633` | Night, slate and raised layers              |
+| Line, line strong       | `#2e2e3b`, `#44444f`            | Hairlines and field borders                 |
+| Ink, muted, faint       | `#ededf3`, `#b9b9c4`, `#8c8c99` | Text                                        |
+| Accent, hover, ink      | `#4f5fe6`, `#5e6ef0`, `#9aa5f7` | Savings, the main action, focus             |
+| Repeated, new, output   | `#4654d6`, `#6b6b80`, `#c9c9d3` | The three kinds of token in the wall        |
+| Alert                   | `#f0a196`                       | Field errors, always with a written message |
+
+White on the accent is about 5.1:1 and the faint text on Night about 5.6:1. One section, "Method and
+proof", is set on a light Mist ground (`#ededf3`) with the same neutrals re-pointed, so it reads as the
+page's one sheet of paper.
+
 ## Surfaces
 
-Four kinds of surface, so depth means something.
+| Surface | Where                                                | How                                                  |
+| ------- | ---------------------------------------------------- | ---------------------------------------------------- |
+| Ground  | The page                                             | Flat Night, no grid and no glow                      |
+| Panel   | Token meter, report preview, intake example, results | Slate, hairline border, faint top light, 20px radius |
+| Sheet   | Workload lines, result lines, the rail, quiet notes  | Slate, hairline border, 14px radius                  |
+| Glass   | The sticky header and its menu only                  | Translucent Night, 12px blur, hairline bottom edge   |
+| Control | Anything pressed or typed into                       | Fields on Night with a 1px border; pill buttons      |
 
-| Surface | Where                                                          | How                                                       |
-| ------- | -------------------------------------------------------------- | --------------------------------------------------------- |
-| Ground  | The page                                                       | `#080b13` with a faint 64px grid under the first screen   |
-| Sheet   | Workload lines, results lines, the estimate rail               | Opaque `surface`, hairline border, 14px radius            |
-| Glass   | Header, the token meter, the results summary, the menu         | Translucent fill, 18px blur (10px on phones), top light   |
-| Control | Anything pressed or typed into                                 | 8px radius, inset shadow on fields, press scale 0.97      |
+Without `backdrop-filter` the glass falls back to an opaque Night. The pointer-following light of the
+previous pass is gone, along with its listener.
 
-Glass is kept to those places. Without `backdrop-filter` it falls back to the opaque surface. On a
-fine pointer the light inside the token meter and the results summary follows the pointer: one
-listener for the page, at most one style write a frame, nothing on touch screens.
+**Type.** Funnel Display for headings and figures, Funnel Sans for text, no other face. Both are
+variable, so the weights are chosen per role: headings about 450, large money figures 320 with lining
+tabular numerals, body 390, labels 450 at 13px in sentence case. Labels carry no square marker. Step
+numbers appear only in the estimate workspace, where the steps really are a sequence.
 
-| Token                   | Value                           | Job                                                     |
-| ----------------------- | ------------------------------- | ------------------------------------------------------- |
-| Ground, surface, raised | `#080b13`, `#0d1320`, `#151d2e` | Navy-charcoal layers                                    |
-| Line, line strong       | `#1c2638`, `#2e3d57`            | Structure                                               |
-| Ink, muted, faint       | `#eef3fb`, `#a3b1c9`, `#8392ad` | Text                                                    |
-| Mint                    | `#35d6a8`                       | Money you can reach, and the action that gets you there |
-| Blue, white             | `#5f7fc4`, `#dfe7f5`            | New input and current cost, output                      |
-| Radii                   | 8, 14, 20px                     | Control, sheet, glass panel                             |
-
-**Type.** Funnel Display for headings and figures, Funnel Sans for text, no other face. Every money
-figure uses lining tabular numerals, so columns of prices line up and count-ups do not jitter. A small
-mint square marks annotations.
-
-**Layout.** 12-column grid. The estimate page is a workspace: the steps on the left, a sticky rail on
-the right with the step links, the counts and the one Calculate button. On phones the rail follows the
-lines.
+**Layout.** 12-column grid. The landing page opens on a centred headline with the token meter directly
+under it as the product view, then editorial splits: a heading and short text beside a real product
+view, never a grid of feature cards. The estimate page is a workspace: the steps on the left, a flat
+sticky rail on the right with the step links, the counts and the one Calculate button. On phones the
+rail follows the lines.
 
 ## Motion
 
 Each movement explains a change. All of it uses two shared curves: `cubic-bezier(0.23, 1, 0.32, 1)`
 out and `cubic-bezier(0.77, 0, 0.175, 1)` in-out.
 
-| Moment                         | What it explains                       | Tool                         |
-| ------------------------------ | -------------------------------------- | ---------------------------- |
-| First screen, once on load     | Reading order: headline, text, meter   | CSS keyframes                |
-| Example or caching toggle      | Which squares changed, row by row      | Canvas, about 0.9 s          |
-| Slider drag                    | Direct response, no stagger            | Canvas, 340 ms               |
-| Results figures                | That the number was worked out         | Anime.js count-up, 0.9 s     |
-| Today vs after bar             | How much smaller the bill gets         | Anime.js scale, 1.1 s        |
-| Savings by change              | The order the changes apply in         | Anime.js stagger, 110 ms     |
-| Values the AI guessed          | What to check before calculating       | Anime.js stagger, 45 ms      |
-| Closing prompt echo            | The same text, sent again and again    | Anime.js stagger, on view    |
-| Navigation, menu, buttons      | Current section, press, open           | CSS transitions              |
-| New line card, field messages  | Where the new thing appeared           | CSS `@starting-style`        |
+| Moment                        | What it explains                     | Tool                      |
+| ----------------------------- | ------------------------------------ | ------------------------- |
+| First screen, once on load    | Reading order: headline, text, meter | CSS keyframes             |
+| Example or caching toggle     | Which squares changed, row by row    | Canvas, about 0.9 s       |
+| Slider drag                   | Direct response, no stagger          | Canvas, 340 ms            |
+| Results figures               | That the number was worked out       | Anime.js count-up, 0.9 s  |
+| Today vs after bar            | How much smaller the bill gets       | Anime.js scale, 1.1 s     |
+| Savings by change             | The order the changes apply in       | Anime.js stagger, 110 ms  |
+| Values the AI guessed         | What to check before calculating     | Anime.js stagger, 45 ms   |
+| Closing prompt echo           | The same text, sent again and again  | Anime.js stagger, on view |
+| Navigation, menu, buttons     | Current section, press, open         | CSS transitions           |
+| New line card, field messages | Where the new thing appeared         | CSS `@starting-style`     |
 
 The first-screen entrance started as an Anime.js timeline. Lighthouse showed it holding the hero text
 back until JavaScript loaded, which moved Largest Contentful Paint from 0.9 s to 3.0 s on a throttled
