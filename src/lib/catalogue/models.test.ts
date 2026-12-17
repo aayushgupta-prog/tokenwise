@@ -16,6 +16,20 @@ const cards = MODELS.flatMap((model) =>
 );
 
 describe("model catalogue", () => {
+  it("knows which providers cache repeated prefixes without being asked", () => {
+    const automatic = Object.entries(PROVIDERS)
+      .filter(([, provider]) => provider.cachesAutomatically)
+      .map(([id]) => id)
+      .sort();
+    expect(automatic).toEqual([
+      "deepseek",
+      "google",
+      "groq",
+      "openai",
+      "together",
+    ]);
+  });
+
   it("covers at least six providers", () => {
     expect(Object.keys(PROVIDERS).length).toBeGreaterThanOrEqual(6);
   });

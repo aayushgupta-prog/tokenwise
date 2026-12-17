@@ -10,6 +10,8 @@ export type ProviderId =
 export interface Provider {
   name: string;
   pricingUrl: string;
+  /** True when a repeated prefix is cached without any change to the request. */
+  cachesAutomatically: boolean;
 }
 
 /** US dollars per 1M tokens. */

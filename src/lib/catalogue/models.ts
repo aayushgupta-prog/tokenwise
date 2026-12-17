@@ -10,30 +10,37 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
   openai: {
     name: "OpenAI",
     pricingUrl: "https://developers.openai.com/api/docs/pricing",
+    cachesAutomatically: true,
   },
   anthropic: {
     name: "Anthropic",
     pricingUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
+    cachesAutomatically: false,
   },
   google: {
     name: "Google",
     pricingUrl: "https://aistudio.google.com/docs/pricing",
+    cachesAutomatically: true,
   },
   mistral: {
     name: "Mistral",
     pricingUrl: "https://docs.mistral.ai/inference/pricing",
+    cachesAutomatically: false,
   },
   deepseek: {
     name: "DeepSeek",
     pricingUrl: "https://api-docs.deepseek.com/quick_start/pricing",
+    cachesAutomatically: true,
   },
   groq: {
     name: "Groq",
     pricingUrl: "https://console.groq.com/docs/models",
+    cachesAutomatically: true,
   },
   together: {
     name: "Together AI",
     pricingUrl: "https://docs.together.ai/docs/serverless/models",
+    cachesAutomatically: true,
   },
 };
 
