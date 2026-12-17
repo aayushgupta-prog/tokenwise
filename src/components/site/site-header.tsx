@@ -35,7 +35,7 @@ function useCurrentSection(): string | null {
 }
 
 /**
- * One mint bar under the main navigation that slides to the current section,
+ * One thin bar under the main navigation that slides to the current section,
  * so the eye follows the change instead of seeing one bar vanish and another
  * appear.
  */
@@ -67,7 +67,7 @@ export function SiteHeader() {
   const { list, bar } = useIndicator(current);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-ground/72 shadow-[inset_0_-1px_0_rgb(255_255_255/0.02)] backdrop-blur-xl backdrop-saturate-150">
+    <header className="glass sticky top-0 z-40">
       <div className="wrap flex h-17 items-center justify-between gap-6">
         <Logo />
         <nav aria-label="Main" className="hidden lg:block">
@@ -77,7 +77,7 @@ export function SiteHeader() {
                 <a
                   href={`/#${id}`}
                   aria-current={current === id ? "location" : undefined}
-                  className="relative inline-flex h-17 items-center px-4 text-[0.9375rem] font-medium text-muted transition-colors duration-150 hover:text-ink aria-[current]:text-ink"
+                  className="relative inline-flex h-17 items-center px-4 text-[0.9375rem] text-muted transition-colors duration-150 hover:text-ink aria-[current]:text-ink"
                 >
                   {label}
                 </a>
@@ -86,7 +86,7 @@ export function SiteHeader() {
             <span
               ref={bar}
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-px left-0 h-0.5 w-[100px] origin-left rounded-full bg-mint opacity-0 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none"
+              className="pointer-events-none absolute -bottom-px left-0 h-px w-[100px] origin-left bg-ink opacity-0 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none"
             />
           </ul>
         </nav>
@@ -102,7 +102,7 @@ export function SiteHeader() {
           <button
             type="button"
             popoverTarget={MENU_ID}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-line-strong bg-raised/60 px-3.5 font-medium transition-transform duration-150 active:scale-[0.97] lg:hidden"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line-strong px-4 font-medium transition-transform duration-150 active:scale-[0.97] lg:hidden"
           >
             <Menu aria-hidden="true" className="size-4.5" />
             Menu
@@ -114,7 +114,7 @@ export function SiteHeader() {
         ref={menu}
         id={MENU_ID}
         popover="auto"
-        className="site-menu fixed inset-x-0 top-17 bottom-auto m-0 w-full border-b border-white/[0.08] bg-surface/90 text-ink backdrop-blur-xl lg:hidden"
+        className="site-menu glass fixed inset-x-0 top-17 bottom-auto m-0 w-full border-b border-line text-ink lg:hidden"
       >
         <nav aria-label="Menu" className="wrap py-3">
           <ul>

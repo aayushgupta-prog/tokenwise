@@ -3,11 +3,11 @@ import { navLinks, primaryAction, site } from "@/config/site";
 import { Logo } from "./logo";
 
 const linkClass =
-  "inline-flex min-h-11 items-center text-muted decoration-mint decoration-2 underline-offset-6 transition-colors duration-150 hover:text-ink hover:underline";
+  "inline-flex min-h-11 items-center text-muted decoration-faint decoration-1 underline-offset-6 transition-colors duration-150 hover:text-ink hover:underline";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line-strong bg-surface/40">
+    <footer className="border-t border-line">
       <div className="wrap grid gap-x-10 gap-y-10 pt-14 pb-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <Logo />
@@ -15,6 +15,7 @@ export function SiteFooter() {
           <ButtonLink
             href={primaryAction.href}
             size="compact"
+            tone="quiet"
             className="mt-6 max-sm:w-full"
           >
             {primaryAction.label}

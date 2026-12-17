@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
-import { GlassLight } from "@/components/motion/glass-light";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { site } from "@/config/site";
@@ -27,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080b13",
+  themeColor: "#15151e",
   colorScheme: "dark",
 };
 
@@ -46,13 +45,9 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className="relative flex min-h-dvh flex-col font-sans">
-        <div
-          aria-hidden="true"
-          className="backdrop-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[56rem]"
-        />
         <a
           href="#main"
-          className="sr-only z-50 rounded-control bg-mint px-4 py-3 font-semibold text-on-mint focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="sr-only z-50 rounded-control bg-accent px-4 py-3 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           Skip to content
         </a>
@@ -61,7 +56,6 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
-        <GlassLight />
       </body>
     </html>
   );

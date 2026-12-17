@@ -7,8 +7,8 @@ export function LogoMark({ className = "size-6" }: { className?: string }) {
     <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
       {[0, 1, 2].map((row) => (
         <g key={row} transform={`translate(0 ${row * 7})`}>
-          <rect width="6" height="6" rx="1" fill="var(--color-mint)" />
-          <rect x="7" width="6" height="6" rx="1" fill="var(--color-mint)" />
+          <rect width="6" height="6" rx="1" fill="var(--color-accent)" />
+          <rect x="7" width="6" height="6" rx="1" fill="var(--color-accent)" />
           {row !== 1 && (
             <rect x="14" width="6" height="6" rx="1" fill="var(--color-ink)" />
           )}
