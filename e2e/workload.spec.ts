@@ -119,3 +119,33 @@ test("names the fields to fix instead of pricing a broken line", async ({
   );
   await expect(page.getByLabel("Current model")).toBeFocused();
 });
+
+test("shows the full report: summary, savings by change and each line's options", async ({
+  page,
+}) => {
+  await stubIntake(page, { ok: true, lines: [supportBot] });
+  await describeWorkload(page);
+  await page.getByRole("button", { name: "Calculate savings" }).click();
+
+  const report = page.getByRole("region", { name: "Your estimate" });
+  await expect(report).toBeVisible();
+  await expect(
+    report
+      .getByRole("list", { name: /How each change lowers/ })
+      .getByRole("listitem"),
+  ).toHaveCount(6);
+  await expect(
+    report.getByRole("table").getByRole("cell", { name: "Our pick" }),
+  ).toHaveCount(1);
+
+  // With one line, the headline bill and the line's own bill are the same
+  // figure. The headline counts up, so wait for it to land on that figure.
+  const lineToday = await report
+    .getByRole("article")
+    .getByRole("definition")
+    .first()
+    .innerText();
+  const headline = report.getByRole("definition").first();
+  await expect(headline.locator("[aria-hidden]")).toHaveText(lineToday);
+  await expect(headline.locator(".sr-only")).toHaveText(lineToday);
+});

@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { MODELS, PROVIDERS, TASKS } from "@/lib/catalogue";
 import type { ProviderId } from "@/lib/catalogue";
+import { Button } from "@/components/ui/button";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import {
   MAX_LABEL_LENGTH,
@@ -19,7 +20,7 @@ const providers = Object.entries(PROVIDERS) as [
 ][];
 
 export const inputClass =
-  "min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-faint transition-[border-color] duration-150 hover:border-faint aria-invalid:border-alert data-[guess=true]:border-dashed data-[guess=true]:border-faint";
+  "min-h-11 w-full rounded-control border border-line-strong bg-ground/60 px-3 text-base text-ink placeholder:text-faint shadow-[inset_0_1px_2px_rgb(0_0_0/0.25)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-faint focus-visible:border-mint/70 focus-visible:bg-ground aria-invalid:border-alert aria-invalid:bg-alert/[0.04] data-[guess=true]:border-dashed data-[guess=true]:border-muted/70";
 
 interface FieldProps {
   id: string;
@@ -50,7 +51,7 @@ function Field({ id, label, hint, error, guess, children }: FieldProps) {
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-alert">
+        <p id={`${id}-error`} className="message-in text-sm text-alert">
           {error}
         </p>
       )}
@@ -60,7 +61,11 @@ function Field({ id, label, hint, error, guess, children }: FieldProps) {
 
 function GuessTag() {
   return (
-    <span className="shrink-0 rounded-cell border border-dashed border-faint px-1.5 text-xs font-medium text-muted">
+    <span
+      data-guess-tag
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-cell border border-dashed border-muted/60 px-1.5 py-0.5 text-label font-medium text-muted"
+    >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-fresh" />
       Our guess
     </span>
   );
@@ -140,24 +145,25 @@ export function LineEditor({
   return (
     <section
       aria-labelledby={id("title")}
-      className="border-t border-line-strong pt-6 pb-10"
+      className="line-card sheet p-5 sm:p-7"
       data-line={line.id}
     >
-      <div className="flex items-center justify-between gap-4">
-        <h3 id={id("title")} className="font-display text-xl text-ink">
-          {title}
-        </h3>
-        <button
-          type="button"
-          onClick={onRemove}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-3 text-[0.9375rem] font-medium text-muted transition-[color,transform] duration-150 hover:text-ink active:scale-[0.97]"
-        >
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          {line.label.trim() && (
+            <p className="annotation mb-1.5">Line {position}</p>
+          )}
+          <h3 id={id("title")} className="font-display text-xl text-ink">
+            {title}
+          </h3>
+        </div>
+        <Button tone="ghost" onClick={onRemove} className="-mr-2 px-3">
           <Trash2 aria-hidden="true" className="size-4" />
           Remove<span className="sr-only"> {title}</span>
-        </button>
+        </Button>
       </div>
 
-      <div className="mt-5 grid gap-x-6 gap-y-5 md:grid-cols-12">
+      <div className="mt-6 grid gap-x-6 gap-y-5 md:grid-cols-12">
         <div className="md:col-span-5">
           <Field
             id={id("label")}
@@ -260,6 +266,9 @@ export function LineEditor({
           </div>
         </div>
 
+        <p className="annotation border-t border-line pt-5 md:col-span-12">
+          Volume
+        </p>
         <div className="md:col-span-4">
           {textField(
             "requestsPerMonth",
@@ -282,6 +291,9 @@ export function LineEditor({
           )}
         </div>
 
+        <p className="annotation border-t border-line pt-5 md:col-span-12">
+          Shape of the traffic
+        </p>
         <div className="md:col-span-6">
           {textField(
             "repeatedInputPercent",
@@ -299,7 +311,7 @@ export function LineEditor({
           )}
         </div>
 
-        <div className="flex flex-col gap-1 md:col-span-12 md:flex-row md:gap-8">
+        <div className="flex flex-col gap-1 border-t border-line pt-3 md:col-span-12 md:flex-row md:gap-8">
           <Checkbox
             label="Already uses prompt caching"
             checked={line.cachesToday}
