@@ -86,14 +86,14 @@ export function RequestWall({ parts, cached, transition }: RequestWallProps) {
       <div aria-hidden="true" className="h-9 overflow-hidden">
         {prefixWidth > 0 && (
           <div
-            className="flex h-full items-center gap-3 text-sm font-medium whitespace-nowrap text-mint-bright"
+            className="flex h-full items-center gap-3 text-sm font-medium whitespace-nowrap text-ink"
             style={{ width: prefixWidth }}
           >
-            <span className="h-2.5 w-px shrink-0 bg-mint" />
-            <span className="h-px flex-1 bg-mint/60" />
+            <span className="h-2.5 w-px shrink-0 bg-accent" />
+            <span className="h-px flex-1 bg-accent/60" />
             {bracketLabel(prefixWidth)}
-            <span className="h-px flex-1 bg-mint/60" />
-            <span className="h-2.5 w-px shrink-0 bg-mint" />
+            <span className="h-px flex-1 bg-accent/60" />
+            <span className="h-2.5 w-px shrink-0 bg-accent" />
           </div>
         )}
       </div>
@@ -158,7 +158,7 @@ function RowReadout({ row, pitch, repeatedTokens, cached }: RowReadoutProps) {
   return (
     <>
       <div
-        className="pointer-events-none absolute inset-x-0 z-10 border-y border-mint/50 bg-white/[0.05]"
+        className="pointer-events-none absolute inset-x-0 z-10 border-y border-line-strong bg-white/[0.05]"
         style={{ top, height: pitch }}
       />
       <p

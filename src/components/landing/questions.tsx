@@ -36,7 +36,7 @@ export function Questions() {
           {questions.map(({ question, answer }) => (
             <div
               key={question}
-              className="grid gap-x-10 gap-y-2 border-t border-line-strong py-7 lg:grid-cols-12"
+              className="grid gap-x-10 gap-y-2 border-t border-line py-7 lg:grid-cols-12"
             >
               <dt className="font-display text-xl font-medium lg:col-span-5">
                 {question}

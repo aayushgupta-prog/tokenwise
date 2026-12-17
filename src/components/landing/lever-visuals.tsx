@@ -70,7 +70,7 @@ export function CheaperModelVisual() {
         style={step(5)}
         d="M292 42C240 100 140 98 88 89"
         fill="none"
-        stroke="var(--color-mint)"
+        stroke="var(--color-accent)"
         strokeWidth="1.5"
       />
       <rect
@@ -92,9 +92,9 @@ export function CheaperModelVisual() {
         width="17"
         height="17"
         rx="2.5"
-        fill="var(--color-mint)"
+        fill="var(--color-accent)"
       />
-      <text x="62" y="74" fill="var(--color-mint-bright)">
+      <text x="62" y="74" fill="var(--color-accent-ink)">
         Pick
       </text>
     </Frame>
@@ -120,7 +120,7 @@ export function RoutingVisual() {
               style={step(index)}
               d={`M34 ${y}C130 ${y} 120 ${end} 222 ${end}`}
               fill="none"
-              stroke={easy ? "var(--color-mint)" : "var(--color-fresh)"}
+              stroke={easy ? "var(--color-accent)" : "var(--color-fresh)"}
               strokeWidth="1.5"
             />
             <rect
@@ -129,12 +129,12 @@ export function RoutingVisual() {
               width="11"
               height="11"
               rx="2"
-              fill={easy ? "var(--color-mint)" : "var(--color-fresh)"}
+              fill={easy ? "var(--color-accent)" : "var(--color-fresh)"}
             />
           </g>
         );
       })}
-      <path d="M222 34V76" stroke="var(--color-mint)" strokeWidth="3" />
+      <path d="M222 34V76" stroke="var(--color-accent)" strokeWidth="3" />
       <path d="M222 132V156" stroke="var(--color-fresh)" strokeWidth="3" />
       <text x="234" y="52" fill="var(--color-ink)">
         Small model
@@ -177,10 +177,10 @@ export function CachingVisual() {
                 read
                   ? "var(--color-ground)"
                   : repeated
-                    ? "var(--color-mint)"
+                    ? "var(--color-accent)"
                     : "var(--color-fresh)"
               }
-              stroke={read ? "var(--color-mint)" : undefined}
+              stroke={read ? "var(--color-accent)" : undefined}
               strokeOpacity={read ? 0.5 : undefined}
             />
           );
@@ -237,7 +237,7 @@ export function BatchVisual() {
           width={size}
           height={size}
           rx="1.5"
-          fill="var(--color-mint)"
+          fill="var(--color-accent)"
         />
       ))}
       <path

@@ -1,5 +1,7 @@
 import { InView } from "@/components/ui/in-view";
 import { sectionIds } from "@/config/site";
+import { MODELS, PRICES_CHECKED_ON, PROVIDERS } from "@/lib/catalogue";
+import { formatCalendarDate } from "@/lib/format/date";
 import type { CSSProperties } from "react";
 
 const stages = [
@@ -25,17 +27,58 @@ const privacy = [
   "Public links leave out your email and company name.",
 ];
 
+const providers = Object.values(PROVIDERS);
+
+const checkedOn = formatCalendarDate(PRICES_CHECKED_ON);
+
+/** Proof that can be checked: counted from the catalogue, not written by hand. */
+const proof = [
+  { figure: String(MODELS.length), label: "models priced" },
+  { figure: String(providers.length), label: "providers, each linked" },
+  { figure: checkedOn, label: "prices last checked" },
+];
+
 export function Trust() {
   return (
     <section
       id={sectionIds.trust}
-      className="mt-28 border-y border-line bg-surface/70 py-24 shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] md:mt-40 md:py-32"
+      className="paper mt-28 py-24 md:mt-44 md:py-36"
     >
       <div className="wrap">
         <h2 className="text-headline">
           AI drafts the form. <br className="max-sm:hidden" />
           Code does the maths.
         </h2>
+
+        <dl className="mt-14 grid border-y border-line-strong sm:grid-cols-3 md:mt-20">
+          {proof.map(({ figure, label }) => (
+            <div
+              key={label}
+              className="py-6 max-sm:not-first:border-t max-sm:not-first:border-line sm:px-6 sm:first:pl-0 sm:not-first:border-l sm:not-first:border-line md:py-8"
+            >
+              <dt className="sr-only">{label}</dt>
+              <dd data-figure className="font-display text-metric">
+                {figure}
+              </dd>
+              <dd className="mt-2 text-muted">{label}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-sm text-muted">
+          Sources:{" "}
+          {providers.map((provider, index) => (
+            <span key={provider.name}>
+              {index > 0 && ", "}
+              <a
+                href={provider.pricingUrl}
+                className="underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
+              >
+                {provider.name}
+              </a>
+            </span>
+          ))}
+          .
+        </p>
 
         <InView className="mt-14 md:mt-20">
           <ol className="grid sm:grid-cols-2 lg:grid-cols-6">
@@ -49,7 +92,7 @@ export function Trust() {
                 <span
                   aria-hidden="true"
                   className={`settle absolute size-2.5 rounded-cell max-sm:top-8 max-sm:-left-[5.5px] sm:-top-[5.5px] sm:left-5 ${
-                    ai ? "bg-ground ring-2 ring-ink" : "bg-mint"
+                    ai ? "bg-ground ring-2 ring-ink" : "bg-accent"
                   }`}
                   style={{ "--step": index * 2 } as CSSProperties}
                 />

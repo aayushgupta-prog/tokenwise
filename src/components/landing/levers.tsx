@@ -56,14 +56,14 @@ export function Levers() {
           nothing, so each step starts from the bill the one before it left.
         </p>
 
-        <ol className="mt-14 grid border-t border-line-strong lg:grid-cols-12">
+        <ol className="mt-14 grid border-t border-line lg:grid-cols-12">
           {levers.map(({ name, action, skipped, Visual, wide }, index) => (
             <li
               key={name}
-              className={`border-b border-line-strong lg:odd:border-r ${wide ? "lg:col-span-7" : "lg:col-span-5"}`}
+              className={`border-b border-line lg:odd:border-r ${wide ? "lg:col-span-7" : "lg:col-span-5"}`}
             >
               <InView
-                className={`flex h-full flex-col gap-8 py-9 md:py-12 ${index % 2 === 0 ? "lg:pr-10" : "lg:pl-10"} ${wide ? "xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)] xl:gap-10" : ""}`}
+                className={`flex h-full flex-col gap-8 py-9 md:py-12 ${index % 2 === 0 ? "lg:pr-10" : "lg:pl-10"} ${wide ? "xl:grid xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1.6fr)] xl:gap-10" : ""}`}
               >
                 <div>
                   <h3 className="text-title">

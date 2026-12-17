@@ -4,12 +4,12 @@ import { primaryAction, sectionIds, site } from "@/config/site";
 
 export function Hero() {
   return (
-    <section className="wrap relative pt-8 md:pt-12">
+    <section className="wrap relative pt-16 text-center md:pt-28">
       <p data-enter className="annotation">
         Free, no sign-up. For teams paying for LLM APIs
       </p>
-      <div className="mt-5 grid gap-x-10 gap-y-7 lg:grid-cols-12 lg:items-end">
-        <h1 className="text-display lg:col-span-8">
+      <div className="mt-5 flex flex-col items-center gap-7">
+        <h1 className="text-display">
           <span className="rise-line">
             <span>See what your LLM bill</span>
           </span>
@@ -20,12 +20,12 @@ export function Hero() {
         <div
           data-enter
           style={{ "--enter": 3 } as CSSProperties}
-          className="lg:col-span-4 lg:pb-2"
+          className="flex flex-col items-center"
         >
-          <p className="max-w-[44ch] text-lead text-muted">
+          <p className="max-w-[46ch] text-lead text-muted">
             {site.description}
           </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
             <ButtonLink href={primaryAction.href}>
               {primaryAction.label}
             </ButtonLink>

@@ -100,7 +100,7 @@ export function IntakeExample() {
   const [traced, setTraced] = useState<PhraseId | null>(null);
 
   return (
-    <section id={sectionIds.intake} className="pt-24 md:pt-36">
+    <section id={sectionIds.intake} className="pt-28 md:pt-44">
       <div className="wrap">
         <div className="grid gap-x-10 gap-y-5 lg:grid-cols-12 lg:items-end">
           <h2 className="text-headline lg:col-span-8">
@@ -123,7 +123,7 @@ export function IntakeExample() {
                     key={index}
                     data-traced={traced === part.id}
                     data-unbroken={"unbroken" in part}
-                    className="trace bg-transparent text-ink data-[traced=true]:text-mint-bright data-[unbroken=true]:whitespace-nowrap"
+                    className="trace bg-transparent text-ink data-[traced=true]:text-ink data-[unbroken=true]:whitespace-nowrap"
                     style={{ "--step": index } as CSSProperties}
                   >
                     {part.text}
@@ -135,11 +135,11 @@ export function IntakeExample() {
               <span aria-hidden="true">”</span>
             </blockquote>
 
-            <div className="mt-12 grid border-y border-line-strong md:mt-16 lg:grid-cols-2">
+            <div className="panel mt-12 grid px-5 sm:px-8 md:mt-16 lg:grid-cols-2 lg:px-10">
               {lines.map((line) => (
                 <div
                   key={line.name}
-                  className="py-8 max-lg:not-first:border-t max-lg:not-first:border-line-strong lg:py-10 lg:first:pr-12 lg:not-first:border-l lg:not-first:border-line-strong lg:not-first:pl-12"
+                  className="py-8 max-lg:not-first:border-t max-lg:not-first:border-line lg:py-10 lg:first:pr-12 lg:not-first:border-l lg:not-first:border-line lg:not-first:pl-12"
                 >
                   <h3 className="text-title">{line.name}</h3>
                   <dl className="mt-5">
@@ -155,7 +155,7 @@ export function IntakeExample() {
                         </dt>
                         <dd className="font-medium">{field.value}</dd>
                         <dd
-                          className={`rounded-[4px] border px-2 py-0.5 text-sm font-medium whitespace-nowrap ${originStyles[field.origin].className}`}
+                          className={`rounded-full border px-2.5 py-0.5 text-sm font-medium whitespace-nowrap ${originStyles[field.origin].className}`}
                         >
                           {originStyles[field.origin].label}
                         </dd>

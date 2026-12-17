@@ -101,20 +101,14 @@ export function TokenMeter() {
     <section
       id={sectionIds.meter}
       aria-labelledby="meter-heading"
-      className="wrap relative mt-10 md:mt-12"
+      className="wrap relative mt-14 md:mt-20"
     >
-      {/* One light source behind the instrument. Static. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/4 -z-10 h-[28rem] w-[60%] rounded-full bg-mint/[0.07] blur-[90px]"
-      />
       <div
         data-enter
         style={{ "--enter": 5 } as CSSProperties}
-        data-lit
-        className="glass max-sm:-mx-(--gutter) max-sm:rounded-none max-sm:border-x-0"
+        className="panel shadow-[inset_0_1px_0_rgb(255_255_255/0.035),0_40px_120px_-60px_rgb(0_0_0/0.9)] max-sm:-mx-(--gutter) max-sm:rounded-none max-sm:border-x-0"
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-b border-white/[0.06] px-1.5 py-2 sm:px-5 sm:py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-b border-line px-1.5 py-2 sm:px-5 sm:py-2.5">
           <h2 id="meter-heading" className="sr-only">
             Token meter
           </h2>
@@ -148,19 +142,19 @@ export function TokenMeter() {
               transition={transition}
             />
           </div>
-          <div className="flex flex-col justify-between gap-6 lg:col-span-4 lg:border-l lg:border-white/[0.06] lg:pl-8">
+          <div className="flex flex-col justify-between gap-6 lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
             <div>
               <p className="annotation">Repeated input, per month</p>
               <p
                 aria-hidden="true"
                 data-figure
-                className="mt-3 font-display text-metric text-mint"
+                className="mt-3 font-display text-metric text-ink"
               >
                 {formatCompact(perMonth.repeatedInput)}
               </p>
               <p
                 aria-live="polite"
-                className="mt-4 min-h-[4lh] text-lead text-ink sm:min-h-[3lh]"
+                className="mt-4 min-h-[4lh] text-lead text-muted sm:min-h-[3lh]"
               >
                 {describeRepetition(perMonth.repeatedInput, mode)}
               </p>
@@ -183,7 +177,7 @@ export function TokenMeter() {
         </div>
       </div>
 
-      <div className="grid gap-x-20 gap-y-12 border-b border-line px-1 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-12">
+      <div className="grid gap-x-20 gap-y-12 px-1 pt-10 pb-8 md:pt-14 lg:grid-cols-12">
         <div className="grid content-start gap-x-12 gap-y-3 sm:grid-cols-2 lg:col-span-7">
           <StopSlider
             label="Requests a month"

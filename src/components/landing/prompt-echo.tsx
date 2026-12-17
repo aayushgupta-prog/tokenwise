@@ -55,7 +55,7 @@ export function PromptEcho({ prompt }: { prompt: string }) {
       aria-hidden="true"
       className="font-display text-[clamp(1.5rem,0.9rem+2.6vw,3.25rem)] leading-[1.22] tracking-tight whitespace-nowrap select-none"
     >
-      <div className="relative z-10 text-mint">{prompt}</div>
+      <div className="relative z-10 text-accent-ink">{prompt}</div>
       {ECHO_OPACITY.map((opacity) => (
         <div
           key={opacity}

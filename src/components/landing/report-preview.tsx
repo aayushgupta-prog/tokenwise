@@ -39,10 +39,10 @@ function Waterfall({ steps }: { steps: WaterfallStep[] }) {
             </span>
             <span
               aria-hidden="true"
-              className="relative h-4 max-sm:col-span-2 sm:h-5"
+              className="relative h-2.5 max-sm:col-span-2 sm:h-3"
             >
               <span
-                className={`draw-x absolute inset-y-0 rounded-r-[3px] ${step.kind === "saving" ? "bg-mint" : "bg-fresh"}`}
+                className={`draw-x absolute inset-y-0 rounded-r-[3px] ${step.kind === "saving" ? "bg-accent" : "bg-fresh"}`}
                 style={
                   {
                     left: `${(step.start / scale) * 100}%`,
@@ -90,7 +90,7 @@ function LineDetail({ line, shown }: { line: ExampleLine; shown: boolean }) {
               <th scope="row" className="py-3 pr-3 font-medium">
                 {option.name}
                 {option.picked && (
-                  <span className="ml-2.5 inline-flex items-center gap-1 text-sm text-mint-bright">
+                  <span className="ml-2.5 inline-flex items-center gap-1 text-sm text-ink">
                     <Check aria-hidden="true" className="size-3.5" />
                     Picked
                   </span>
@@ -128,9 +128,9 @@ export function ReportPreview() {
       </div>
 
       <InView className="wrap mt-12 md:mt-16">
-        <figure className="overflow-hidden rounded-panel border border-white/[0.07] bg-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_40px_100px_-50px_rgb(0_0_0/0.95)]">
-          <figcaption className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-line-strong bg-raised/70 px-5 py-3 text-sm md:px-8">
-            <span className="font-medium">Report preview</span>
+        <figure className="panel overflow-hidden">
+          <figcaption className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-line px-5 py-3.5 text-sm md:px-8">
+            <span className="font-medium text-ink">Report preview</span>
             <span className="text-muted">
               Made-up figures, not real prices. Your own are on the estimate
               page.
@@ -140,19 +140,28 @@ export function ReportPreview() {
           <dl className="grid border-b border-line md:grid-cols-[1fr_1fr_1.7fr]">
             <div className="px-5 pt-6 md:px-8 md:py-8">
               <dt className="text-muted">A month today</dt>
-              <dd className="mt-1 font-display text-title">
+              <dd
+                data-figure
+                className="mt-2 font-display text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-none font-[320] tracking-[-0.02em]"
+              >
                 {dollars(summary.current)}
               </dd>
             </div>
             <div className="px-5 pt-5 md:border-l md:border-line md:px-8 md:py-8">
               <dt className="text-muted">A month optimised</dt>
-              <dd className="mt-1 font-display text-title">
+              <dd
+                data-figure
+                className="mt-2 font-display text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-none font-[320] tracking-[-0.02em]"
+              >
                 {dollars(summary.optimised)}
               </dd>
             </div>
             <div className="px-5 py-5 md:border-l md:border-line md:px-8 md:py-8">
               <dt className="text-muted">Saved a year</dt>
-              <dd className="mt-1 font-display text-[clamp(2.75rem,2rem+3vw,4.5rem)] leading-none tracking-[-0.04em] text-mint-bright">
+              <dd
+                data-figure
+                className="mt-2 font-display text-metric text-ink"
+              >
                 {dollars(summary.annualSavings)}
               </dd>
             </div>
@@ -181,7 +190,7 @@ export function ReportPreview() {
                       {item.name}
                     </span>
                     <span
-                      className={`text-right font-medium tabular-nums ${saved > 0 ? "text-mint-bright" : "text-muted"}`}
+                      className={`text-right font-medium tabular-nums ${saved > 0 ? "text-ink" : "text-muted"}`}
                     >
                       {saved > 0 ? `−${dollars(saved)}` : "Nothing to save"}
                     </span>
@@ -196,7 +205,7 @@ export function ReportPreview() {
           </div>
 
           {/* All panels share one cell, so switching never moves the page. */}
-          <div className="grid border-t border-line-strong">
+          <div className="grid border-t border-line">
             {exampleLines.map((item, index) => (
               <LineDetail
                 key={item.name}
