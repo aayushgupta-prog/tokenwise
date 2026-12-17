@@ -19,9 +19,9 @@ interface Bar {
 }
 
 const barColour: Record<Bar["kind"], string> = {
-  total: "bg-output/80",
-  saving: "bg-mint",
-  result: "bg-mint/35 ring-1 ring-mint/60 ring-inset",
+  total: "bg-fresh",
+  saving: "bg-accent",
+  result: "bg-ink",
   none: "",
 };
 
@@ -48,7 +48,7 @@ export function LeverChart({ report }: { report: WorkloadReport }) {
       label: row.name,
       start: row.to / scale,
       width: row.saving / scale,
-      value: row.saving > 0 ? `−${formatUsd(row.saving)}` : "No saving",
+      value: row.saving > 0 ? `−${formatUsd(row.saving)}` : "None",
       kind: row.saving > 0 ? "saving" : "none",
     })),
     {
@@ -91,12 +91,12 @@ export function LeverChart({ report }: { report: WorkloadReport }) {
             </span>
             <span
               aria-hidden="true"
-              className="relative col-span-2 row-start-2 h-3 rounded-cell bg-white/[0.03] sm:col-span-1 sm:row-start-auto"
+              className="relative col-span-2 row-start-2 h-1.5 rounded-full bg-white/[0.04] sm:col-span-1 sm:row-start-auto"
             >
               {bar.kind !== "none" && (
                 <span
                   data-bar
-                  className={`absolute inset-y-0 origin-left rounded-cell ${barColour[bar.kind]}`}
+                  className={`absolute inset-y-0 origin-left rounded-full ${barColour[bar.kind]}`}
                   style={{
                     left: `${bar.start * 100}%`,
                     width: `max(2px, ${bar.width * 100}%)`,
@@ -106,7 +106,7 @@ export function LeverChart({ report }: { report: WorkloadReport }) {
             </span>
             <span
               data-figure
-              className={`text-right text-[0.9375rem] ${bar.kind === "saving" ? "text-mint" : bar.kind === "none" ? "text-faint" : "text-ink"}`}
+              className={`text-right text-[0.9375rem] ${bar.kind === "saving" ? "text-accent-ink" : bar.kind === "none" ? "text-faint" : "text-ink"}`}
             >
               {bar.value}
             </span>

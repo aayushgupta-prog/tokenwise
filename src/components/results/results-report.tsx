@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { CountUp } from "@/components/motion/count-up";
 import { easeOut, useAnimeScope } from "@/components/motion/anime";
 import { sectionIds, site } from "@/config/site";
-import { TASKS } from "@/lib/catalogue";
+import { PRICES_CHECKED_ON, TASKS } from "@/lib/catalogue";
 import {
   COMMITTED_DISCOUNT,
   EASY_SHARE,
@@ -15,6 +15,7 @@ import {
   MIN_SWITCH_GAIN,
 } from "@/lib/engine/assumptions";
 import type { WorkloadReport } from "@/lib/engine/types";
+import { formatCalendarDate } from "@/lib/format/date";
 import { formatShare, formatUsd } from "@/lib/format/money";
 import { savingShare } from "@/lib/report/explain";
 import type { DraftLine } from "@/lib/workload/draft";
@@ -100,27 +101,27 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
         </div>
         <p className="max-w-[46ch] text-sm text-faint">
           Worked out in your browser, from each provider&apos;s published list
-          prices.
+          prices, last checked {formatCalendarDate(PRICES_CHECKED_ON)}.
         </p>
       </div>
 
-      <div data-lit className="glass p-6 sm:p-8 lg:p-10">
+      <div className="panel p-6 sm:p-8 lg:p-10">
         <dl className="grid gap-x-10 gap-y-8 md:grid-cols-3">
           <div>
             <dt className="text-sm text-muted">Spend today, per month</dt>
-            <dd className="mt-2 font-display text-[clamp(2rem,1.3rem+2.4vw,3.5rem)] leading-none tracking-[-0.03em] text-ink">
+            <dd className="mt-2 font-display text-metric text-ink">
               <CountUp value={report.currentCost} format={formatUsd} />
             </dd>
           </div>
           <div>
             <dt className="text-sm text-muted">After changes, per month</dt>
-            <dd className="mt-2 font-display text-[clamp(2rem,1.3rem+2.4vw,3.5rem)] leading-none tracking-[-0.03em] text-ink">
+            <dd className="mt-2 font-display text-metric text-ink">
               <CountUp value={report.optimisedCost} format={formatUsd} />
             </dd>
           </div>
           <div className="md:border-l md:border-white/[0.07] md:pl-10">
             <dt className="text-sm text-muted">Saving per year</dt>
-            <dd className="mt-2 font-display text-[clamp(2rem,1.3rem+2.4vw,3.5rem)] leading-none tracking-[-0.03em] text-mint">
+            <dd className="mt-2 font-display text-metric text-ink">
               <CountUp value={report.annualSaving} format={formatUsd} />
             </dd>
             <dd className="mt-2 text-[0.9375rem] text-muted">
@@ -135,14 +136,14 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
         <div aria-hidden="true" className="mt-10 flex flex-col gap-3">
           <div className="grid grid-cols-[5.5rem_1fr] items-center gap-4 text-sm text-muted">
             Today
-            <div className="h-2.5 rounded-cell bg-output/80" />
+            <div className="h-1.5 rounded-full bg-fresh" />
           </div>
           <div className="grid grid-cols-[5.5rem_1fr] items-center gap-4 text-sm text-muted">
             After
-            <div className="h-2.5">
+            <div className="h-1.5">
               <div
                 data-after-bar
-                className="h-full origin-left rounded-cell bg-mint"
+                className="h-full origin-left rounded-full bg-ink"
                 style={{ width: `max(3px, ${afterRatio * 100}%)` }}
               />
             </div>
@@ -151,9 +152,9 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
       </div>
 
       {report.band === "high" && (
-        <div className="grid gap-6 rounded-frame border border-mint/30 bg-mint/[0.06] p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+        <div className="sheet grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8">
-            <h3 className="font-display text-2xl text-ink">
+            <h3 className="text-title text-ink">
               Over {formatUsd(HIGH_SAVING)} a month: {site.company} can take you
               further
             </h3>
@@ -171,7 +172,7 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
           <p className="text-sm text-muted lg:col-span-4">
             <a
               href={`/#${sectionIds.questions}`}
-              className="font-semibold text-mint underline underline-offset-4 hover:text-mint-bright"
+              className="font-semibold text-accent-ink underline underline-offset-4 hover:text-ink"
             >
               What {site.company} gets out of this
             </a>
@@ -181,7 +182,7 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
 
       {report.band === "low" && (
         <div className="sheet p-6 sm:p-8">
-          <h3 className="font-display text-2xl text-ink">
+          <h3 className="text-title text-ink">
             Your setup is already efficient
           </h3>
           <p className="mt-3 max-w-[62ch] text-muted">
@@ -197,9 +198,7 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
 
       <div className="grid gap-x-12 gap-y-6 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <h3 className="font-display text-2xl text-ink">
-            Where the saving comes from
-          </h3>
+          <h3 className="text-title text-ink">Where the saving comes from</h3>
           <p className="mt-3 max-w-[40ch] text-muted">
             Each change starts from the bill the one before it left, so the
             steps add up to the total and nothing is counted twice.
@@ -211,7 +210,7 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
       </div>
 
       <div>
-        <h3 className="font-display text-2xl text-ink">Line by line</h3>
+        <h3 className="text-title text-ink">Line by line</h3>
         <div className="mt-5 grid gap-5">
           {report.lines.map((result, index) => (
             <LineResultCard

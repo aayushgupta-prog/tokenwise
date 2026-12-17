@@ -131,7 +131,7 @@ export function WorkloadBuilder() {
       animate("[data-guess-tag]", {
         opacity: [0, 1],
         scale: [0.85, 1],
-        backgroundColor: ["rgba(53,214,168,0.35)", "rgba(53,214,168,0)"],
+        backgroundColor: ["rgba(79,95,230,0.4)", "rgba(79,95,230,0)"],
         duration: 900,
         delay: stagger(45),
         ease: easeOut,
@@ -344,7 +344,7 @@ export function WorkloadBuilder() {
                 const marker = (
                   <span
                     aria-hidden="true"
-                    className={`grid size-6 place-items-center rounded-cell text-label tabular-nums ${done ? "bg-mint/15 text-mint" : "bg-white/[0.05] text-faint"}`}
+                    className={`grid size-6 place-items-center rounded-cell text-label tabular-nums ${done ? "bg-ink text-ground" : "bg-white/[0.05] text-faint"}`}
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>
@@ -378,7 +378,10 @@ export function WorkloadBuilder() {
             <dl className="grid grid-cols-2 gap-4 border-line pb-5 max-lg:border-b lg:border-y lg:py-5">
               <div>
                 <dt className="text-label text-faint">Lines</dt>
-                <dd data-figure className="mt-1 font-display text-2xl">
+                <dd
+                  data-figure
+                  className="mt-1 font-display text-4xl font-[320]"
+                >
                   {draft.lines.length}
                 </dd>
               </div>
@@ -386,7 +389,7 @@ export function WorkloadBuilder() {
                 <dt className="text-label text-faint">Values to check</dt>
                 <dd
                   data-figure
-                  className={`mt-1 font-display text-2xl ${guessCount > 0 ? "text-ink" : "text-faint"}`}
+                  className={`mt-1 font-display text-4xl font-[320] ${guessCount > 0 ? "text-ink" : "text-faint"}`}
                 >
                   {guessCount}
                 </dd>

@@ -20,7 +20,7 @@ const providers = Object.entries(PROVIDERS) as [
 ][];
 
 export const inputClass =
-  "min-h-11 w-full rounded-control border border-line-strong bg-ground/60 px-3 text-base text-ink placeholder:text-faint shadow-[inset_0_1px_2px_rgb(0_0_0/0.25)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-faint focus-visible:border-mint/70 focus-visible:bg-ground aria-invalid:border-alert aria-invalid:bg-alert/[0.04] data-[guess=true]:border-dashed data-[guess=true]:border-muted/70";
+  "min-h-11 w-full rounded-control border border-line-strong bg-ground px-3 text-base text-ink placeholder:text-faint transition-[border-color,background-color,box-shadow] duration-150 hover:border-faint focus-visible:border-accent/70 focus-visible:bg-ground aria-invalid:border-alert aria-invalid:bg-alert/[0.04] data-[guess=true]:border-dashed data-[guess=true]:border-muted/70";
 
 interface FieldProps {
   id: string;
@@ -63,9 +63,12 @@ function GuessTag() {
   return (
     <span
       data-guess-tag
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-cell border border-dashed border-muted/60 px-1.5 py-0.5 text-label font-medium text-muted"
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-accent-ink/50 px-2 py-0.5 text-label font-medium text-accent-ink"
     >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-fresh" />
+      <span
+        aria-hidden="true"
+        className="size-1.5 rounded-full bg-accent-ink"
+      />
       Our guess
     </span>
   );
@@ -347,7 +350,7 @@ function Checkbox({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="size-5 cursor-pointer accent-mint"
+        className="size-5 cursor-pointer accent-accent"
       />
       {label}
       {guess && <GuessTag />}

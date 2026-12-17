@@ -129,7 +129,7 @@ export function IntakePanel({
                 <button
                   type="button"
                   onClick={onUndo}
-                  className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-mint underline underline-offset-4 hover:text-mint-bright"
+                  className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-accent-ink underline underline-offset-4 hover:text-ink"
                 >
                   Undo
                 </button>

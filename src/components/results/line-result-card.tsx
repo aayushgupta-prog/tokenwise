@@ -32,19 +32,19 @@ export function LineResultCard({
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div>
           <p className="annotation">Line {position}</p>
-          <h4 id={headingId} className="mt-2 font-display text-2xl text-ink">
+          <h4 id={headingId} className="mt-2 text-title text-ink">
             {title}
           </h4>
         </div>
         <p className="inline-flex flex-wrap items-center gap-2 text-[0.9375rem]">
-          <span className="rounded-control border border-line-strong px-2.5 py-1 text-muted">
+          <span className="rounded-full border border-line px-3 py-1 text-muted">
             {current}
           </span>
           {recommended !== current && (
             <>
               <ArrowRight aria-hidden="true" className="size-4 text-faint" />
               <span className="sr-only">to</span>
-              <span className="rounded-control border border-mint/40 bg-mint/[0.08] px-2.5 py-1 text-ink">
+              <span className="rounded-full border border-line-strong bg-raised px-3 py-1 text-ink">
                 {recommended}
               </span>
             </>
@@ -63,7 +63,7 @@ export function LineResultCard({
           [
             "Saving",
             formatUsd(saving),
-            saving > 0 ? "text-mint" : "text-muted",
+            saving > 0 ? "text-accent-ink" : "text-muted",
           ],
         ].map(([label, value, tone]) => (
           <div key={label}>
@@ -122,7 +122,7 @@ export function LineResultCard({
                       {formatUsd(option.monthlyCost)}
                     </td>
                     <td
-                      className={`py-2.5 pl-4 ${picked ? "text-mint" : "text-muted"}`}
+                      className={`py-2.5 pl-4 ${picked ? "text-accent-ink" : "text-muted"}`}
                     >
                       {optionTradeOff(option, result)}
                     </td>
