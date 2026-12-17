@@ -29,7 +29,7 @@ export function Trust() {
   return (
     <section
       id={sectionIds.trust}
-      className="mt-28 border-y border-line bg-surface py-24 md:mt-40 md:py-32"
+      className="mt-28 border-y border-line bg-surface/70 py-24 shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] md:mt-40 md:py-32"
     >
       <div className="wrap">
         <h2 className="text-headline">

@@ -128,11 +128,12 @@ export function ReportPreview() {
       </div>
 
       <InView className="wrap mt-12 md:mt-16">
-        <figure className="overflow-hidden rounded-frame border border-line-strong bg-surface">
-          <figcaption className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-line-strong bg-raised px-5 py-3 text-sm md:px-8">
+        <figure className="overflow-hidden rounded-panel border border-white/[0.07] bg-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_40px_100px_-50px_rgb(0_0_0/0.95)]">
+          <figcaption className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-line-strong bg-raised/70 px-5 py-3 text-sm md:px-8">
             <span className="font-medium">Report preview</span>
             <span className="text-muted">
-              Made-up figures, not real prices. The calculator is in progress.
+              Made-up figures, not real prices. Your own are on the estimate
+              page.
             </span>
           </figcaption>
 

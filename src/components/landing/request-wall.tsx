@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { formatFull } from "@/lib/format/number";
 import { layoutRequestWall } from "@/lib/workload/request-wall";
 import type { TokenParts } from "@/lib/workload/token-volume";
 import { WallPainter } from "./wall-painter";
@@ -70,6 +71,15 @@ export function RequestWall({ parts, cached, transition }: RequestWallProps) {
   }, [wall, cached, size, transition]);
 
   const prefixWidth = size ? wall.rows[0].repeatedInput * size.pitch - 2 : 0;
+  const [hoverRow, setHoverRow] = useState<number | null>(null);
+
+  /** Mouse only: picks the request under the pointer for the readout. */
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || !size) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const row = Math.floor((event.clientY - box.top) / size.pitch);
+    setHoverRow(row >= 0 && row < WALL_ROWS ? row : null);
+  };
 
   return (
     <div>
@@ -90,8 +100,18 @@ export function RequestWall({ parts, cached, transition }: RequestWallProps) {
       <div
         ref={frame}
         aria-hidden="true"
+        onPointerMove={onPointerMove}
+        onPointerLeave={() => setHoverRow(null)}
         className="relative h-[176px] overflow-hidden mask-b-from-55% sm:h-[308px] lg:mask-r-from-82%"
       >
+        {size && hoverRow !== null && (
+          <RowReadout
+            row={hoverRow}
+            pitch={size.pitch}
+            repeatedTokens={parts.repeatedInput}
+            cached={cached}
+          />
+        )}
         <canvas
           ref={canvas}
           className="absolute top-0 left-0"
@@ -105,12 +125,50 @@ export function RequestWall({ parts, cached, transition }: RequestWallProps) {
           }
         />
       </div>
-      <p className="mt-3 pr-(--gutter) text-sm lg:pr-0 text-faint">
+      <p className="mt-3 text-sm text-faint">
         {WALL_ROWS} sample requests at your average size. One square is{" "}
         {wall.tokensPerSquare.toLocaleString("en-US")}{" "}
         {wall.tokensPerSquare === 1 ? "token" : "tokens"}. Lengths vary for
         illustration.
       </p>
     </div>
+  );
+}
+
+interface RowReadoutProps {
+  row: number;
+  pitch: number;
+  repeatedTokens: number;
+  cached: boolean;
+}
+
+function billingOf(row: number, cached: boolean): string {
+  if (!cached) return "sent and billed in full again";
+  return row === 0 ? "written to the cache" : "read from the cache";
+}
+
+/**
+ * Marks the request under the pointer and says what its repeated part is.
+ * Only the repeated prefix is named: it is exact and identical on every row,
+ * while the rest of each row is varied for illustration.
+ */
+function RowReadout({ row, pitch, repeatedTokens, cached }: RowReadoutProps) {
+  const top = row * pitch;
+  const below = row < WALL_ROWS / 2;
+  return (
+    <>
+      <div
+        className="pointer-events-none absolute inset-x-0 z-10 border-y border-mint/50 bg-white/[0.05]"
+        style={{ top, height: pitch }}
+      />
+      <p
+        className="pointer-events-none absolute left-2 z-20 rounded-control border border-white/10 bg-ground/85 px-2.5 py-1.5 text-label whitespace-nowrap text-ink shadow-lg backdrop-blur-md"
+        style={{ top: below ? top + pitch + 6 : top - 36 }}
+      >
+        <span className="text-faint">Request {row + 1}:</span>{" "}
+        <span data-figure>{formatFull(repeatedTokens)}</span> repeated tokens,{" "}
+        {billingOf(row, cached)}
+      </p>
+    </>
   );
 }

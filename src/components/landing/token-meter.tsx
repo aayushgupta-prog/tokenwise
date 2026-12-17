@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { StopSlider } from "@/components/ui/stop-slider";
 import { sectionIds } from "@/config/site";
@@ -101,67 +101,89 @@ export function TokenMeter() {
     <section
       id={sectionIds.meter}
       aria-labelledby="meter-heading"
-      className="overflow-x-clip border-y border-line"
+      className="wrap relative mt-10 md:mt-12"
     >
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
-        <h2 id="meter-heading" className="sr-only">
-          Token meter
-        </h2>
-        <ChoiceGroup
-          label="Example workloads"
-          options={examples.map(({ name }) => ({ value: name, label: name }))}
-          value={activeExample}
-          onChange={(name) => {
-            const example = examples.find((item) => item.name === name);
-            if (!example) return;
-            setTransition("sweep");
-            setShape(example.shape);
-          }}
-        />
-        <ChoiceGroup
-          label="How repeated input is billed"
-          options={billingModes}
-          value={mode}
-          onChange={(next) => {
-            setTransition("sweep");
-            setMode(next);
-          }}
-        />
-      </div>
-
-      <div className="wrap grid gap-x-12 gap-y-8 lg:grid-cols-12">
-        <div className="max-lg:-mr-(--gutter) lg:col-span-8">
-          <RequestWall
-            parts={perRequest}
-            cached={mode === "cached"}
-            transition={transition}
+      {/* One light source behind the instrument. Static. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/4 -z-10 h-[28rem] w-[60%] rounded-full bg-mint/[0.07] blur-[90px]"
+      />
+      <div
+        data-enter
+        style={{ "--enter": 5 } as CSSProperties}
+        data-lit
+        className="glass max-sm:-mx-(--gutter) max-sm:rounded-none max-sm:border-x-0"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-b border-white/[0.06] px-1.5 py-2 sm:px-5 sm:py-2.5">
+          <h2 id="meter-heading" className="sr-only">
+            Token meter
+          </h2>
+          <ChoiceGroup
+            label="Example workloads"
+            options={examples.map(({ name }) => ({ value: name, label: name }))}
+            value={activeExample}
+            onChange={(name) => {
+              const example = examples.find((item) => item.name === name);
+              if (!example) return;
+              setTransition("sweep");
+              setShape(example.shape);
+            }}
+          />
+          <ChoiceGroup
+            label="How repeated input is billed"
+            options={billingModes}
+            value={mode}
+            onChange={(next) => {
+              setTransition("sweep");
+              setMode(next);
+            }}
           />
         </div>
-        <div className="flex flex-col justify-between gap-6 lg:col-span-4 lg:pt-8 lg:pb-11">
-          <p
-            aria-live="polite"
-            className="min-h-[5lh] font-display text-title sm:min-h-[3lh] lg:min-h-[6lh]"
-          >
-            {describeRepetition(perMonth.repeatedInput, mode)}
-          </p>
-          <ul
-            aria-label="Colours in the wall"
-            className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted"
-          >
-            {partRows.map(({ key, label, swatch }) => (
-              <li key={key} className="inline-flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`size-2.5 rounded-cell ${swatch}`}
-                />
-                {label}
-              </li>
-            ))}
-          </ul>
+
+        <div className="grid gap-x-10 gap-y-6 p-4 sm:p-6 lg:grid-cols-12 lg:p-8">
+          <div className="min-w-0 lg:col-span-8">
+            <RequestWall
+              parts={perRequest}
+              cached={mode === "cached"}
+              transition={transition}
+            />
+          </div>
+          <div className="flex flex-col justify-between gap-6 lg:col-span-4 lg:border-l lg:border-white/[0.06] lg:pl-8">
+            <div>
+              <p className="annotation">Repeated input, per month</p>
+              <p
+                aria-hidden="true"
+                data-figure
+                className="mt-3 font-display text-metric text-mint"
+              >
+                {formatCompact(perMonth.repeatedInput)}
+              </p>
+              <p
+                aria-live="polite"
+                className="mt-4 min-h-[4lh] text-lead text-ink sm:min-h-[3lh]"
+              >
+                {describeRepetition(perMonth.repeatedInput, mode)}
+              </p>
+            </div>
+            <ul
+              aria-label="Colours in the wall"
+              className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted"
+            >
+              {partRows.map(({ key, label, swatch }) => (
+                <li key={key} className="inline-flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={`size-2.5 rounded-cell ${swatch}`}
+                  />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
 
-      <div className="wrap grid gap-x-20 gap-y-12 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-12">
+      <div className="grid gap-x-20 gap-y-12 border-b border-line px-1 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-12">
         <div className="grid content-start gap-x-12 gap-y-3 sm:grid-cols-2 lg:col-span-7">
           <StopSlider
             label="Requests a month"
