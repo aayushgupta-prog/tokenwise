@@ -6,6 +6,10 @@ every surface; this pass keeps depth for the header and lets type, space and one
 Earlier directions and their reasons are in [DESIGN_AUDIT.md](DESIGN_AUDIT.md). The idea and the
 honesty rules below did not change.
 
+Fifth pass, same day: depth and scroll motion on top of the ledger, without changing its palette,
+type or surfaces. One Three.js scene behind the hero, smooth wheel scrolling, and two scroll-linked
+moments on the landing page. Each is described under Motion with what it explains.
+
 **Idea: show the repetition.** Every row of the hero wall is one request. The repeated prompt lines up
 into a solid slab, while the new text and the answers have ragged ends. The waste is visible before
 anyone reads a number. The same squares make the logo and the savings diagrams, and the closing screen
@@ -82,6 +86,12 @@ out and `cubic-bezier(0.77, 0, 0.175, 1)` in-out.
 | Savings by change             | The order the changes apply in       | Anime.js stagger, 110 ms  |
 | Values the AI guessed         | What to check before calculating     | Anime.js stagger, 45 ms   |
 | Closing prompt echo           | The same text, sent again and again  | Anime.js stagger, on view |
+| Hero token stream             | Every request passes the meter       | Three.js, continuous      |
+| Scrolling past the hero       | The stream pours into the meter      | GSAP scrub → Three.js     |
+| Running bill beside levers    | Each lever starts from the last bill | GSAP trigger, Anime.js    |
+| Catalogue counts (method)     | The proof is counted, not typed      | GSAP trigger, Anime.js    |
+| Result line cards             | Reading order down the report        | GSAP batch, 0.5 s, once   |
+| Wheel scrolling, anchor links | Where the page is going              | Lenis on the GSAP ticker  |
 | Navigation, menu, buttons     | Current section, press, open         | CSS transitions           |
 | New line card, field messages | Where the new thing appeared         | CSS `@starting-style`     |
 
@@ -94,10 +104,42 @@ Anime.js 5.1.0 is pinned exactly and loaded by module (`animation`, `utils`, `sc
 that is reverted on unmount.
 
 Reduced motion shows every figure at its final value, makes the wall change instantly and removes all
-movement. Without JavaScript all text is visible. Headings and paragraphs never animate on scroll.
+movement: no Lenis, no GSAP, no Three.js. Without JavaScript all text is visible. Headings and paragraphs never animate on scroll.
 
-**3D was considered and rejected.** `img2threejs` rebuilds a photographed object as Three.js code.
-There is no object here, and a 3D library would add weight for decoration only.
+**Who owns what.** Two libraries never move the same property of the same element.
+
+| Library              | Owns                                                                   |
+| -------------------- | ---------------------------------------------------------------------- |
+| CSS                  | The first-screen entrance, hover, press, focus, the running bill's bar |
+| Anime.js             | Every figure that counts and every bar or highlight inside a component |
+| GSAP + ScrollTrigger | Scroll positions, the hero's scroll value, the result cards' settle-in |
+| Lenis                | Wheel smoothing only; touch scrolling stays native                     |
+| Three.js             | The hero canvas                                                        |
+
+Lenis and the Three.js scene share one frame loop, `gsap.ticker`, which runs every frame. The only
+other loops are short-lived: Anime.js's engine while one of its animations plays, and the wall
+painter while the wall changes. GSAP, Lenis
+and Three.js load after the page is idle, through dynamic imports, so the first paint and the CSS
+entrance are unchanged. Anchor links and the estimate's focus jumps (to the lines, the first error and
+the results heading) glide through Lenis, keep the header's scroll padding and move focus to the
+target. CSS `scroll-behavior` is switched off while Lenis runs, so the wheel is never smoothed twice.
+
+**3D, reversed.** The third pass rejected 3D because there was no object to show. The token stream
+is not an object: it is the wall's idea in motion, in the wall's colours, with no figures. About
+2,400 points (1,100 on phones) and one thin lit ring, two draw calls, pixel ratio capped at 2 (1.5 on
+phones). It renders only while on screen and in a visible tab, is disposed on unmount and on a lost
+WebGL context, and tightens and dims as the hero scrolls away. On phones it stays a low ribbon under
+the buttons, because the text there spans the full width. Without WebGL, without script, with
+reduced motion or with Save-Data, a still SVG of the same stream stays in its place and Three.js
+never downloads.
+
+**Pinning, rejected.** The levers' running bill uses CSS `position: sticky` and plain ScrollTrigger
+callbacks, not a GSAP pin, so no spacer is inserted and nothing jumps when heights change. It runs on
+screens 1024px and wider; narrower screens show the final bill with every lever applied.
+
+**Glass stays on the header.** The brief suggested glass for the meter and the estimate rail. Nothing
+moves under the rail, and the meter sits beside the stream rather than over it, so blur there would
+cost paint time and show nothing. The header is the one surface that moving content passes beneath.
 
 **Accessibility.** The wall has a table with the exact values. The savings chart is a list with a
 figure on every row. Count-ups give screen readers the final value only. Controls are at least 44px
