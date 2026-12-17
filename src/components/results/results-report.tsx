@@ -4,6 +4,7 @@ import { animate } from "animejs/animation";
 import { useRef } from "react";
 import { CountUp } from "@/components/motion/count-up";
 import { easeOut, useAnimeScope } from "@/components/motion/anime";
+import { useScrollScene } from "@/components/motion/scroll";
 import { sectionIds, site } from "@/config/site";
 import { PRICES_CHECKED_ON, TASKS } from "@/lib/catalogue";
 import {
@@ -77,6 +78,32 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
         duration: 1100,
         delay: 250,
         ease: easeOut,
+      });
+    },
+    [report],
+  );
+
+  // Line cards below the screen settle in as the reader reaches them. GSAP
+  // moves only the card's outer box; Anime.js keeps the figures and bars.
+  useScrollScene(
+    root,
+    ({ gsap, ScrollTrigger }, element) => {
+      const cards = [
+        ...element.querySelectorAll<HTMLElement>("[data-line-card]"),
+      ].filter((card) => card.getBoundingClientRect().top > window.innerHeight);
+      if (cards.length === 0) return;
+      gsap.set(cards, { opacity: 0, y: 12 });
+      ScrollTrigger.batch(cards, {
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            opacity: 1,
+            y: 0,
+            duration: 0.5,
+            ease: "power3.out",
+            stagger: 0.06,
+          }),
       });
     },
     [report],
@@ -213,12 +240,13 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
         <h3 className="text-title text-ink">Line by line</h3>
         <div className="mt-5 grid gap-5">
           {report.lines.map((result, index) => (
-            <LineResultCard
-              key={lines[index].id}
-              line={lines[index]}
-              result={result}
-              position={index + 1}
-            />
+            <div key={lines[index].id} data-line-card>
+              <LineResultCard
+                line={lines[index]}
+                result={result}
+                position={index + 1}
+              />
+            </div>
           ))}
         </div>
       </div>
