@@ -17,8 +17,8 @@ export const sectionIds = {
 } as const;
 
 export const primaryAction = {
-  label: "Measure your tokens",
-  href: `/#${sectionIds.meter}`,
+  label: "Estimate your bill",
+  href: "/estimate",
 } as const;
 
 export const navLinks = [

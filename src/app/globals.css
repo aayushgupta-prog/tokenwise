@@ -21,6 +21,9 @@
   --color-mint-bright: #6ae9c4;
   --color-on-mint: #04231a;
 
+  /* A field that needs fixing. Kept apart from mint, which means money. */
+  --color-alert: #ff9e8f;
+
   --color-repeated: #35d6a8;
   --color-fresh: #5f7fc4;
   --color-output: #dfe7f5;
