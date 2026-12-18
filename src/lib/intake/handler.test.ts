@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { findModel } from "@/lib/catalogue";
 import { MemoryLimitStore } from "@/lib/limits/memory";
 import type { LimitStore } from "@/lib/limits/types";
-import { IntakeGuard } from "./guard";
+import { IntakeGuard, dailyBudgetUsd } from "./guard";
 import { createIntakeHandler, worstCaseCostUsd } from "./handler";
 import type { ModelCall } from "./extract";
 
@@ -45,6 +45,19 @@ describe("worstCaseCostUsd", () => {
     expect(cost).toBeGreaterThan(
       (20 * model.standard.input + 4_000 * model.standard.output) / 1e6,
     );
+  });
+});
+
+describe("dailyBudgetUsd", () => {
+  it("defaults to $4.50 when unset or not a positive number", () => {
+    for (const value of [undefined, "", "0", "-1", "lots"])
+      expect(dailyBudgetUsd(value)).toBe(4.5);
+  });
+
+  it("can be lowered but never raised, which keeps 50 cents below the $5 ceiling", () => {
+    expect(dailyBudgetUsd("2")).toBe(2);
+    expect(dailyBudgetUsd("5")).toBe(4.5);
+    expect(dailyBudgetUsd("100")).toBe(4.5);
   });
 });
 
@@ -280,6 +293,30 @@ describe("intake handler", () => {
     });
     expect((await instanceA("1.1.1.1", "a bot")).ok).toBe(false);
     expect(await instanceB("2.2.2.2", "a bot")).toEqual({
+      ok: false,
+      reason: "budget-spent",
+    });
+  });
+
+  it("records a call that cost more than its reservation in full, reports it, and stops", async () => {
+    const worst = worstCaseCostUsd(model, "a bot", options.maxOutputTokens);
+    const g = guard(worst * 1.5);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const call: ModelCall = async () => ({
+      output: { lines: [line] },
+      usage: { inputTokens: 100_000, outputTokens: 4_000 },
+    });
+    const handle = createIntakeHandler({ ...options, guard: g, call });
+    expect((await handle("1.1.1.1", "a bot")).ok).toBe(true);
+    expect(await g.spentToday()).toBeCloseTo(
+      (100_000 * model.standard.input + 4_000 * model.standard.output) / 1e6,
+      6,
+    );
+    expect(logged).toHaveBeenCalledWith(
+      expect.stringContaining("more than its reservation"),
+    );
+    logged.mockRestore();
+    expect(await handle("2.2.2.2", "a bot")).toEqual({
       ok: false,
       reason: "budget-spent",
     });

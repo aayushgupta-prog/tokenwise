@@ -92,3 +92,25 @@ Facts recorded during the build:
 - A live test of the spend cap against Supabase, on test dates in 2000 with a stubbed model and no paid call, passed 10 of 10 checks: simultaneous reservations stopped exactly at $4.50, a $100 request stopped at $5.00, and failed calls and a failed settlement kept their full reservation. Every test row was deleted and today's spend was unchanged.
 - That test also showed a gap: settling does not check the cap, so a call that cost more than its reservation would lift the day above it. The reservation is built as an upper bound, so this needs an estimate that undercounts. Not fixed on Day 4.
 - A new browser test used up the 3-a-minute lead limit that the other tests share, because every test comes from the same local address. It now uses an address of its own; the limit itself was working.
+
+## Day 5 — 2026-12-19
+
+**Hours worked:** _to be filled in by the author_
+
+**Shipped today:** An audit of the whole submission against the brief, then the fixes it called for. A CI workflow for lint, types, tests and build. A daily LLM budget that always stops $0.50 short of $5, with a log entry if a call ever costs more than it reserved. New agentic scores, because the benchmark changed version. First drafts of GTM, unit economics, landing copy and metrics. Screenshots, a Decisions section and deploy steps in the README. Every test file listed by name in TESTS.md.
+
+**Learned:** _to be written by the author_
+
+**Stuck on:** _to be written by the author_
+
+**Tomorrow:** _to be written by the author_
+
+Assumptions made today: the business figures in `UNIT_ECONOMICS.md`, `GTM.md` and `METRICS.md`. No customer conversation has tested them.
+
+Facts recorded during the build:
+
+- All 32 models' input and output prices were read again on the official pages and had not changed.
+- AutomationBench-AA moved from version 1.0.6 to 1.5 after Day 2. With the same cut-offs, GPT-6.2 Sol fell from frontier to strong for agentic work, and Claude Sonnet 5.5 and Mistral Large 4 fell from strong to basic.
+- Correction to Day 3: an intake call can reserve up to $0.14, not $0.12, when the description uses characters that take three bytes. The budget therefore allows at least 31 calls a day, not 36.
+- The settlement gap from Day 4 needed no database change. Recording the true cost is right, so the fix was room below the ceiling and a log entry.
+- Not done on Day 5: the GitHub repo, so CI has never run on GitHub. Also open are deployment, a live LLM call, a real email and the three customer conversations.

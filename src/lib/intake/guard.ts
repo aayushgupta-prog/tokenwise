@@ -21,6 +21,20 @@ export type Admission =
   | { ok: true; reservation: Reservation }
   | { ok: false; reason: Refusal; retryAfterSeconds?: number };
 
+/**
+ * The most the server will budget in a day. It sits below the database's $5
+ * ceiling on purpose: settling records what a call really cost, so if calls in
+ * flight ever cost more than they reserved, the difference lands in this gap.
+ */
+const MAX_DAILY_BUDGET_USD = 4.5;
+
+/** Reads INTAKE_DAILY_BUDGET_USD, which can lower the budget but not raise it. */
+export function dailyBudgetUsd(setting: string | undefined): number {
+  const value = Number(setting);
+  if (!Number.isFinite(value) || value <= 0) return MAX_DAILY_BUDGET_USD;
+  return Math.min(value, MAX_DAILY_BUDGET_USD);
+}
+
 function utcDay(time: number): string {
   return new Date(time).toISOString().slice(0, 10);
 }

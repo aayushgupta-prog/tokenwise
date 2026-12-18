@@ -5,22 +5,14 @@ import { MODELS } from "@/lib/catalogue";
 import { MAX_DESCRIPTION_LENGTH } from "@/lib/workload/draft";
 import type { ModelCall } from "./extract";
 import { limitStore } from "@/lib/limits/server";
-import { HARD_CAP_USD } from "@/lib/limits/types";
-import { IntakeGuard } from "./guard";
+import { IntakeGuard, dailyBudgetUsd } from "./guard";
 import { createIntakeHandler } from "./handler";
 import { SYSTEM_PROMPT, userMessage } from "./prompt";
 import { intakeOutputSchema } from "./validate";
 
-const DEFAULT_BUDGET_USD = 4.5;
 const DEFAULT_MODEL_ID = "claude-opus-5-5";
 const MAX_OUTPUT_TOKENS = 4_096;
 const TIMEOUT_MS = 25_000;
-
-function budget(): number {
-  const value = Number(process.env.INTAKE_DAILY_BUDGET_USD);
-  if (!Number.isFinite(value) || value <= 0) return DEFAULT_BUDGET_USD;
-  return Math.min(value, HARD_CAP_USD);
-}
 
 const modelId = process.env.INTAKE_MODEL || DEFAULT_MODEL_ID;
 // Only Anthropic models can be called here, and the price must be known to cap spend.
@@ -85,7 +77,7 @@ const guard = new IntakeGuard(
     maxDescriptionLength: MAX_DESCRIPTION_LENGTH,
     perIpPerMinute: 3,
     perIpPerDay: 20,
-    dailyBudgetUsd: budget(),
+    dailyBudgetUsd: dailyBudgetUsd(process.env.INTAKE_DAILY_BUDGET_USD),
   },
   limitStore,
 );

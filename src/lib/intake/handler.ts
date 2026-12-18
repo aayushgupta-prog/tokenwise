@@ -89,11 +89,15 @@ export function createIntakeHandler({
     const outcome = await extractWorkload(description, call, { timeoutMs });
     // Without a usage report the call may still have been billed, so the
     // reservation stands in full.
-    try {
-      await guard.settle(
-        admission.reservation,
-        outcome.usage ? costUsd(model, outcome.usage) : worstCase,
+    const cost = outcome.usage ? costUsd(model, outcome.usage) : worstCase;
+    if (cost > worstCase) {
+      // Still recorded in full below: the day's total must match the bill.
+      console.error(
+        `Intake call cost $${cost.toFixed(4)}, more than its reservation of $${worstCase.toFixed(4)}: worstCaseCostUsd undercounts`,
       );
+    }
+    try {
+      await guard.settle(admission.reservation, cost);
     } catch (error) {
       // The full worst case stays reserved, which overstates the day's spend.
       console.error(`Intake spend not settled: ${describe(error)}`);

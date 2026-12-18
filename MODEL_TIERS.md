@@ -22,14 +22,16 @@ model's tier or score differs from the table here.
 
 ## Sources
 
-All scores were read on 2026-12-16.
+Scores were read on 2026-12-16, except AutomationBench-AA, which was read again on 2026-12-19 after
+its version changed. The Omniscience scores were checked again that day and had not changed.
 
 - **Arena** (formerly LMArena): the official
   [leaderboard dataset](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset), published
   2026-12-15, licensed CC-BY-4.0.
 - **Artificial Analysis:** [AA-Omniscience](https://artificialanalysis.ai/evaluations/omniscience) and
   [AutomationBench-AA](https://artificialanalysis.ai/evaluations/automationbench-aa), run independently
-  of the model makers.
+  of the model makers. Those pages show each model's highest setting first. The settings we use are in
+  the data behind the site's [full leaderboard](https://artificialanalysis.ai/leaderboards/models).
 
 ## Reasoning effort
 
@@ -213,7 +215,7 @@ No score found, so never recommended here: Ministral 3 (3B), gpt-oss-20b, GLM-5.
 
 ## Agentic and multi-step
 
-**Source:** [AutomationBench-AA, percent of objectives completed](https://artificialanalysis.ai/evaluations/automationbench-aa)
+**Source:** [AutomationBench-AA v1.5, percent of objectives completed](https://artificialanalysis.ai/evaluations/automationbench-aa)
 
 Models complete multi-step jobs across simulated business apps, and breaking a rule costs them the credit. The bar for basic is 35%, because small errors multiply over many steps.
 
@@ -221,26 +223,26 @@ Cut-offs: frontier 65, strong 50, basic 35.
 
 | Model                 | Tier            | Score |
 | --------------------- | --------------- | ----- |
-| Gemini 4 Neon         | Frontier        | 79.2  |
-| Gemini 4 Carbon       | Frontier        | 77.6  |
-| Gemini 4 Hydrogen     | Frontier        | 74.4  |
-| DeepSeek V4.1 Flash   | Frontier        | 73.4  |
-| Kimi K3.1 Pro         | Frontier        | 73.3  |
-| GPT-6.3 Astra         | Frontier        | 72.3  |
-| Claude Fable 5.2      | Frontier        | 71.4  |
-| GPT-6.2 Sol           | Frontier        | 70.3  |
-| Claude Opus 5.5       | Strong          | 61.2  |
-| GLM-5.3 Flash         | Strong          | 60.4  |
-| Claude Sonnet 5.5     | Strong          | 59.4  |
-| GPT-6.1 Terra         | Strong          | 57.8  |
-| Mistral Large 4       | Strong          | 52.8  |
-| DeepSeek V4 Pro       | Basic           | 46.2  |
-| GPT-6 Luna            | Basic           | 40.5  |
-| Claude Haiku 5.5      | Not recommended | 28.6  |
-| Gemini 3.5 Flash-Lite | Not recommended | 25    |
-| Mistral Small 4       | Not recommended | 1     |
-| Ministral 3 (3B)      | Not recommended | 0.7   |
-| gpt-oss-120b          | Not recommended | 0.2   |
-| gpt-oss-20b           | Not recommended | 0.2   |
+| Gemini 4 Neon         | Frontier        | 87.3  |
+| Gemini 4 Hydrogen     | Frontier        | 78.6  |
+| Gemini 4 Carbon       | Frontier        | 76.7  |
+| DeepSeek V4.1 Flash   | Frontier        | 75.8  |
+| Kimi K3.1 Pro         | Frontier        | 73.2  |
+| GPT-6.3 Astra         | Frontier        | 71.3  |
+| Claude Fable 5.2      | Frontier        | 68.6  |
+| GPT-6.2 Sol           | Strong          | 64.7  |
+| GPT-6.1 Terra         | Strong          | 56.8  |
+| GLM-5.3 Flash         | Strong          | 54    |
+| Claude Opus 5.5       | Strong          | 52.9  |
+| Claude Sonnet 5.5     | Basic           | 49.6  |
+| Mistral Large 4       | Basic           | 43.5  |
+| DeepSeek V4 Pro       | Basic           | 39    |
+| GPT-6 Luna            | Basic           | 35.4  |
+| Gemini 3.5 Flash-Lite | Not recommended | 34.1  |
+| Claude Haiku 5.5      | Not recommended | 28.2  |
+| Mistral Small 4       | Not recommended | 0.6   |
+| gpt-oss-120b          | Not recommended | 0     |
 
-No score found, so never recommended here: GLM-5.3.
+No score found, so never recommended here: Ministral 3 (3B), gpt-oss-20b, GLM-5.3.
+
+**Changed on 2026-12-19.** Artificial Analysis moved this benchmark from version 1.0.6 to 1.5, which runs 100 private tasks three times each instead of 657 tasks once. We replaced every score and kept the cut-offs. Three models dropped a tier: GPT-6.2 Sol from frontier to strong, and Claude Sonnet 5.5 and Mistral Large 4 from strong to basic. **Judgement:** four models sit within one point of a line. GPT-6.2 Sol, Claude Sonnet 5.5 and Gemini 3.5 Flash-Lite just miss one, and GPT-6 Luna just clears one. Treat those four as close calls.

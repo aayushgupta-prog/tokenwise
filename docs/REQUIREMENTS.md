@@ -84,26 +84,26 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [x] R2 B: Per line: current model and cost, recommended change, savings, one-sentence reason (Day 4). Evidence: `line-result-card.tsx`, reason from `explainLine`
 - [x] R3 B: Top three model options per line: price, quality tier, trade-off (Day 4). Evidence: the options table in `line-result-card.tsx`, checked in the browser test
 - [x] R4 B: Chart of what downgrade, caching, batch and routing each contribute (Day 4). Evidence: `lever-chart.tsx`, a list of six rows checked in the browser test
-- [ ] R5 B: Savings over $1,000 a month: Meterline shown prominently, call offered (Day 4). Built: the Meterline panel with "Ask for a call", which leads to a call request stored as a lead. Unticked until requests reach a real store (L3)
+- [x] R5 B: Savings over $1,000 a month: Meterline shown prominently, call offered (Day 4). Evidence: the Meterline panel in `results-report.tsx`; the request is stored as a lead
 - [x] R6 B: Savings under $50 a month, or already efficient: says so and invents nothing (Day 4). Evidence: the `low` band panel in `results-report.tsx`, which states the exact figure
-- [ ] R7 B: In that case, a "tell me when prices drop for my stack" signup (Day 4). Built: the low-band form stores a `price-alert` lead. Unticked until it reaches a real store (L3). Sending the alerts themselves is not built
+- [x] R7 B: In that case, a "tell me when prices drop for my stack" signup (Day 4). Evidence: the low-band form stores a `price-alert` lead. Sending the alerts is not built
 - [ ] R8 B: Polished enough to screenshot and share (Day 4)
 
 ## 5. Leads, storage and abuse protection
 
 - [x] L1 B: Email asked for only after results are shown (Day 4). Evidence: "asks for an email only once the results are shown" in `e2e/report.spec.ts`
 - [x] L2 B: Optional company name, role and monthly LLM spend band (Day 4). Evidence: `keep-report.tsx`; "takes the optional fields as optional" in `service.test.ts`
-- [ ] L3 A: Stored in a real backend (Day 4). Code and tables built: `supabase-store.ts` and `supabase/migrations`. Waiting on the author to create the Supabase project and set its keys
+- [x] L3 A: Stored in a real backend (Day 4). Evidence: `supabase-store.ts` and both migrations, live since 2026-12-18 with one real report and one real lead
 - [ ] L4 A: Transactional email with a link to the report, sent for real (Day 4). Built and tested with a stub: `email.ts`. Waiting on a Resend account and a verified sending domain
-- [ ] L5 B: Per-IP rate limit on the lead form (Day 4). Built and tested: 3 a minute and 10 a day in `rate-limit.ts`. Same per-instance gap as L6
-- [ ] L6 B: Per-IP rate limit on the LLM endpoint (Day 3). Built and tested in `guard.ts`, 3 a minute and 20 a day. Holds per server instance until the shared store exists (Day 4)
+- [x] L5 B: Per-IP rate limit on the lead form (Day 4). Evidence: 3 a minute and 10 a day, counted in Supabase. The same database function let exactly 3 of 20 simultaneous requests through in a live check
+- [x] L6 B: Per-IP rate limit on the LLM endpoint (Day 3). Evidence: 3 a minute and 20 a day, counted in Supabase by the same function
 - [x] L7 B: Maximum input length on both (Days 3 and 4). Evidence: intake 2,000 characters; lead fields 254, 100 and 60 characters and a 4 KB body, each checked in the browser and on the server ("refuses a long company" in `service.test.ts`)
-- [ ] L8 B: A visitor cannot run up more than $5 a day on the LLM key (Day 3). Worst-case reservation built and tested in `guard.ts`. Same per-instance gap as L6, and the key should also get a Console spend limit
+- [x] L8 B: A visitor cannot run up more than $5 a day on the LLM key (Day 3). Evidence: `guard.ts` and `20261219000000_durable_limits.sql`. The budget stops at $4.50 and the database at $5. The key should also get a Console spend limit
 - [x] L9 B: Abuse choices documented, including what happens when the cap is hit (Day 3). Evidence: "Abuse protection" in `ARCHITECTURE.md`
 
 ## 6. Shareable result URL
 
-- [ ] S1 B: Unique public URL per report (Day 4). Built: `/r/<id>` with a random 12-character id, tested in the browser against the memory store. Unticked until reports live in a real store (L3)
+- [x] S1 B: Unique public URL per report (Day 4). Evidence: `/r/<id>`, read back from Supabase on 2026-12-19. It needs a deployment to be public
 - [x] S2 B: Email and company name stripped from the public version, with a test (Day 4). Evidence: leads are a separate table the page never reads; "keeps email and company out of the public report" in `service.test.ts` and the page HTML check in `e2e/report.spec.ts`
 - [x] S3 B: Models, volumes and savings shown (Day 4). Evidence: the shared page renders the same report as the estimate page
 - [x] S4 B: Dynamic Open Graph image with the savings figure (Day 4). Evidence: `src/app/r/[id]/opengraph-image.tsx`; the browser test fetches it as a PNG
@@ -130,20 +130,20 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ### `README.md` (Day 6)
 
-- [ ] F1 B: 2 to 3 sentences on what it is and who it is for
-- [ ] F2 B: 3 or more screenshots
+- [x] F1 B: 2 to 3 sentences on what it is and who it is for. Evidence: the opening of `README.md`
+- [x] F2 B: 3 or more screenshots. Evidence: `docs/screenshots`
 - [ ] F3 A: Demo video link
-- [ ] F4 B: Quick start: install, run locally, deploy, environment variables
-- [ ] F5 B: "Decisions" section with 5 trade-offs and why
+- [x] F4 B: Quick start: install, run locally, deploy, environment variables. Evidence: "Quick start", "Configuration" and "Deploy" in `README.md`
+- [x] F5 B: "Decisions" section with 5 trade-offs and why. Evidence: "Decisions" in `README.md`
 - [ ] F6 B: Link to the deployed URL
 
 ### `ARCHITECTURE.md` (drafted Day 1, finished as built)
 
-- [ ] F7 B: System diagram in Mermaid or ASCII
-- [ ] F8 B: Data flow from plain-English input to final report
-- [ ] F9 B: Why this stack
-- [ ] F10 B: How LLM cost and latency stay bounded
-- [ ] F11 B: What changes at 10,000 reports a day
+- [x] F7 B: System diagram in Mermaid or ASCII. Evidence: "System" in `ARCHITECTURE.md`
+- [x] F8 B: Data flow from plain-English input to final report. Evidence: "Data flow" in `ARCHITECTURE.md`
+- [x] F9 B: Why this stack. Evidence: "Why this stack" in `ARCHITECTURE.md`
+- [x] F10 B: How LLM cost and latency stay bounded. Evidence: "Bounding LLM cost and latency" in `ARCHITECTURE.md`
+- [x] F11 B: What changes at 10,000 reports a day. Evidence: "At 10,000 reports a day" in `ARCHITECTURE.md`
 
 ### `BUILD_LOG.md` (daily)
 
@@ -153,22 +153,22 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ### `RETRO.md` (Day 6, 150 to 400 words per answer)
 
-- [ ] F15 A: Hardest bug: what was suspected, tried and worked
-- [ ] F16 A: A decision reversed, and what changed
-- [ ] F17 A: How the intake prompt evolved, with one input that broke an early version and the fix
-- [ ] F18 A: AI coding tools: which, for what, what was not trusted, and one mistake caught
-- [ ] F19 A: Self-rating 1 to 10 on discipline, code quality, design sense, problem-solving and product thinking, one sentence each
+- [ ] F15 A: Hardest bug: what was suspected, tried and worked. `RETRO.md` has only the questions
+- [ ] F16 A: A decision reversed, and what changed. `RETRO.md` has only the questions
+- [ ] F17 A: How the intake prompt evolved, with one input that broke an early version and the fix. `RETRO.md` has only the questions
+- [ ] F18 A: AI coding tools: which, for what, what was not trusted, and one mistake caught. `RETRO.md` has only the questions
+- [ ] F19 A: Self-rating 1 to 10 on discipline, code quality, design sense, problem-solving and product thinking, one sentence each. `RETRO.md` has only the questions
 
 ### `TESTS.md` (Day 5)
 
-- [ ] F20 B: Every automated test listed: file, what it covers, how to run it
-- [ ] F21 B: 8 or more tests in total, all passing for a reviewer
+- [x] F20 B: Every automated test listed: file, what it covers, how to run it. Evidence: `TESTS.md` names every file
+- [x] F21 B: 8 or more tests in total, all passing for a reviewer. Evidence: 450 unit tests and 34 browser tests, all passing on 2026-12-19
 - [x] F22 B: 5 or more on the cost engine, one proving levers are not double-counted. Evidence: `src/lib/engine/*.test.ts`
 - [x] F23 B: 2 or more on validating LLM output. Evidence: 14 tests in `src/lib/intake/validate.test.ts`
 
 ### `.github/workflows/ci.yml` (Day 5)
 
-- [ ] F24 B: Lint, type-check and tests on every push to main
+- [x] F24 B: Lint, type-check and tests on every push to main. Evidence: `.github/workflows/ci.yml`. It has not run on GitHub, because nothing is pushed
 - [ ] F25 B: Latest commit is green
 
 ### `PRICING_SOURCES.md` (Day 2)
@@ -188,45 +188,45 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ### `GTM.md` (Day 5, 300 to 700 words)
 
-- [ ] F32 B: Exact target user: a job title at a company stage
-- [ ] F33 B: The moment they need it: what just happened and what they search for
-- [ ] F34 B: Where they spend time: specific communities, newsletters, Discord servers, X lists
-- [ ] F35 B: First 100 users in 30 days with no paid budget
-- [ ] F36 B: One channel only Meterline could use
-- [ ] F37 B: What good week-1 numbers look like
+- [x] F32 B: Exact target user: a job title at a company stage. Evidence: `GTM.md`
+- [x] F33 B: The moment they need it: what just happened and what they search for. Evidence: `GTM.md`
+- [x] F34 B: Where they spend time: specific communities, newsletters, Discord servers, X lists. Evidence: `GTM.md`
+- [x] F35 B: First 100 users in 30 days with no paid budget. Evidence: `GTM.md`
+- [x] F36 B: One channel only Meterline could use. Evidence: `GTM.md`
+- [x] F37 B: What good week-1 numbers look like. Evidence: `GTM.md`
 
 ### `UNIT_ECONOMICS.md` (Day 5, 300 to 700 words)
 
-- [ ] F38 B: What a converted customer is worth, with margin and contract size assumptions
-- [ ] F39 B: Acquisition cost for each channel in `GTM.md`
-- [ ] F40 B: Conversion rates needed from report to call to paying customer
-- [ ] F41 B: What must be true for $1M ARR in 18 months
-- [ ] F42 B: The math is shown
+- [x] F38 B: What a converted customer is worth, with margin and contract size assumptions. Evidence: `UNIT_ECONOMICS.md`
+- [x] F39 B: Acquisition cost for each channel in `GTM.md` Evidence: `UNIT_ECONOMICS.md`
+- [x] F40 B: Conversion rates needed from report to call to paying customer. Evidence: `UNIT_ECONOMICS.md`
+- [x] F41 B: What must be true for $1M ARR in 18 months. Evidence: `UNIT_ECONOMICS.md`
+- [x] F42 B: The math is shown. Evidence: `UNIT_ECONOMICS.md`
 
 ### `CUSTOMER_CONVERSATIONS.md` (Day 5, 150 to 300 words each)
 
-- [ ] F43 A: Three **real** conversations of 10 to 15 minutes with people who pay for LLM APIs
-- [ ] F44 A: Each gives name or initials, role, company stage and approximate monthly LLM spend
-- [ ] F45 A: Each has 3 or more direct quotes
-- [ ] F46 A: Each gives the most surprising thing said and what it changed in the product
+- [ ] F43 A: Three **real** conversations of 10 to 15 minutes with people who pay for LLM APIs. `CUSTOMER_CONVERSATIONS.md` is an empty template
+- [ ] F44 A: Each gives name or initials, role, company stage and approximate monthly LLM spend. `CUSTOMER_CONVERSATIONS.md` is an empty template
+- [ ] F45 A: Each has 3 or more direct quotes. `CUSTOMER_CONVERSATIONS.md` is an empty template
+- [ ] F46 A: Each gives the most surprising thing said and what it changed in the product. `CUSTOMER_CONVERSATIONS.md` is an empty template
 
 ### `LANDING_COPY.md` (Day 6)
 
-- [ ] F47 B: Headline of 10 words or fewer, subheadline of 25 or fewer
-- [ ] F48 B: Primary CTA copy
-- [ ] F49 B: Social proof block, labelled as mocked if it is
-- [ ] F50 B: FAQ with 5 questions, including "Is my data stored?" and "How accurate is this?"
+- [x] F47 B: Headline of 10 words or fewer, subheadline of 25 or fewer. Evidence: `LANDING_COPY.md`
+- [x] F48 B: Primary CTA copy. Evidence: `LANDING_COPY.md`
+- [x] F49 B: Social proof block, labelled as mocked if it is. Evidence: `LANDING_COPY.md`
+- [x] F50 B: FAQ with 5 questions, including "Is my data stored?" and "How accurate is this?" Evidence: `LANDING_COPY.md`
 
 ### `METRICS.md` (Day 6, 200 to 500 words)
 
-- [ ] F51 B: North Star metric and why. Not daily active users
-- [ ] F52 B: 3 input metrics that drive it
-- [ ] F53 B: What to instrument first
-- [ ] F54 B: What number would change the direction
+- [x] F51 B: North Star metric and why. Not daily active users. Evidence: `METRICS.md`
+- [x] F52 B: 3 input metrics that drive it. Evidence: `METRICS.md`
+- [x] F53 B: What to instrument first. Evidence: `METRICS.md`
+- [x] F54 B: What number would change the direction. Evidence: `METRICS.md`
 
 ## Git history
 
-- [ ] G1 B: Commits on 5 or more distinct calendar days in the window. 3 of 5 so far: `git log --pretty=format:"%ad" --date=short | sort -u | wc -l`
+- [ ] G1 B: Commits on 5 or more distinct calendar days in the window. 4 of 5 so far: `git log --pretty=format:"%ad" --date=short | sort -u | wc -l`
 - [ ] G2 B: Conventional Commits with meaningful messages, kept up to the last commit
 - [ ] G3 B: Commit each piece when it is finished, not in batches. Day 1 was committed in batches
 
@@ -242,7 +242,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 The page describes the finished product. Each claim must be true before deployment.
 
-- [ ] V1 B: Every price is linked to its source
+- [ ] V1 B: Every price is linked to its source. Only provider pages are linked, on the landing page. The wording waits for the author's approval
 - [x] V2 B: Inferred fields are marked and editable before pricing. Evidence: the "marks guessed values" browser test
 - [x] V3 B: The manual form works when the AI does not. Evidence: the fallback browser tests
 - [ ] V4 B: Meterline's discount is kept out of the headline savings

@@ -97,7 +97,7 @@ When a user must stay on a frontier model, routing is offered as an option but l
 - **Zod.** Checks the LLM output, the route's answer in the browser, and drafts restored from storage.
   The same schema, converted to JSON Schema, is the structured output format sent to the API.
 - **Anthropic SDK.** The official client, called only on the server. The key never reaches the browser.
-- **Supabase (planned).** Postgres with row-level security, so the split between public reports and
+- **Supabase.** Postgres with row-level security, so the split between public reports and
   private leads is enforced by the database as well as by code.
 - **Vitest and Playwright.** The engine and intake logic are pure, so most risk is covered by fast unit
   tests. Playwright checks what only a browser can: the form surviving a reload, and each fallback.
@@ -121,9 +121,9 @@ The LLM is called in one place, `src/lib/intake/server.ts`, once per press of "F
   usage report. If no usage comes back, after a timeout for example, the full reservation stays spent.
   The reservation is one atomic statement in Supabase (`reserve_llm_spend`), so every server instance
   draws on the same budget and a restart does not reset it.
-- **Budget.** $4.50 a UTC day by default, set by `INTAKE_DAILY_BUDGET_USD`, and never above $5 whatever
-  it is set to. On Claude Opus 5.5 the worst case is about $0.12 a call, so at least 36 calls fit in a
-  day, and more in practice because most calls cost far less than the worst case.
+- **Budget.** $4.50 a UTC day. `INTAKE_DAILY_BUDGET_USD` can lower it but not raise it. On Claude Opus
+  5.5 a call reserves $0.12 to $0.14, depending on the length and script of the description, so at
+  least 31 calls fit in a day, and more in practice because most calls cost far less than that.
 
 ### Abuse protection, and what a visitor sees
 
@@ -132,7 +132,7 @@ The LLM is called in one place, `src/lib/intake/server.ts`, once per press of "F
 | Description length                  | 2,000 characters       | The box stops accepting text. The server refuses longer text with 413            |
 | Per address, per minute             | 3 calls                | 429 with Retry-After. The page says when to try again and offers the form        |
 | Per address, per day                | 20 calls               | The same                                                                         |
-| Daily budget                        | $4.50, at most $5      | 503. The page says the helper has used today's budget and resets at midnight UTC |
+| Daily budget                        | $4.50                  | 503. The page says the helper has used today's budget and resets at midnight UTC |
 | No key, or AI turned off            | `INTAKE_ENABLED=false` | 503. The page says the helper is off. The form works the same                    |
 | Timeout, failed call, invalid reply | 25 seconds             | The page names what happened, and adds an empty line if the form has none        |
 
@@ -169,9 +169,11 @@ Limits that remain:
 
 - The per-address limits trust the first `x-forwarded-for` entry. Vercel sets it; a host that passes
   on a forged value lets a visitor dodge the per-address limits, though not the shared budget.
-- Settling does not check the cap. If a call ever cost more than its reservation, the day's total
-  would end above the cap; a live test showed it (TESTS.md). The reservation is built to be the
-  most a call can cost, so this needs an estimate that undercounts.
+- Settling records what a call really cost, even above its reservation, because the day's total must
+  match the bill. The reservation is built to be the most a call can cost, so this needs an estimate
+  that undercounts. If it happens, the server logs it and later calls see the true total. The budget
+  also stops $0.50 short of the $5 ceiling, so only calls already in flight could pass $5, and only if
+  together they cost $0.50 more than they reserved.
 - The worst-case estimate assumes the request as it is built today: no prompt caching (cache writes
   bill at 1.25 times input) and no fallback model. Changing either means changing the estimate.
 - The budget counts this site's calls only. As a backstop, the API key should also have a monthly
