@@ -4,9 +4,10 @@ const PORT = 3100;
 
 /**
  * Browser tests run against a production build on its own port, so they never
- * touch a dev server. The AI is turned off: tests that need its answers stub the
- * route, and no test can spend money on the key. They use the installed Chrome,
- * which GitHub's runners also have, so no browser download is needed.
+ * touch a dev server. Reports are kept in memory. The AI is turned off: tests
+ * that need its answers stub the route, and no test can spend money on the
+ * key. They use the installed Chrome, which GitHub's runners also have, so no
+ * browser download is needed.
  */
 export default defineConfig({
   testDir: "e2e",
@@ -29,6 +30,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}/estimate`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
-    env: { INTAKE_ENABLED: "false" },
+    env: { INTAKE_ENABLED: "false", REPORT_STORE: "memory" },
   },
 });

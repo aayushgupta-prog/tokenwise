@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { WorkloadBuilder } from "@/components/estimate/workload-builder";
+import { reports } from "@/lib/reports/server";
 
 export const metadata: Metadata = {
   title: "Estimate your LLM bill",
@@ -19,7 +20,10 @@ export default function EstimatePage() {
         Every price comes from the provider&apos;s own pricing page.
       </p>
       <div className="mt-12 md:mt-16">
-        <WorkloadBuilder />
+        <WorkloadBuilder
+          savingEnabled={reports.enabled}
+          emailEnabled={reports.emailEnabled}
+        />
       </div>
     </div>
   );

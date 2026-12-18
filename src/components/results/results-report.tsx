@@ -3,6 +3,7 @@
 import { animate } from "animejs/animation";
 import { useRef } from "react";
 import { CountUp } from "@/components/motion/count-up";
+import { buttonClass } from "@/components/ui/button-styles";
 import { easeOut, useAnimeScope } from "@/components/motion/anime";
 import { useScrollScene } from "@/components/motion/scroll";
 import { sectionIds, site } from "@/config/site";
@@ -26,6 +27,10 @@ import { LineResultCard } from "./line-result-card";
 interface ResultsReportProps {
   report: WorkloadReport;
   lines: readonly DraftLine[];
+  /** Where "Ask for a call" goes, when this page can take the request. */
+  callHref?: string;
+  /** Set on a shared report: when it was saved and which prices it used. */
+  shared?: { createdAt: string; pricesCheckedOn: string };
 }
 
 /** The judgements behind this report, limited to the ones that applied. */
@@ -61,7 +66,12 @@ function assumptionsUsed(report: WorkloadReport, lines: readonly DraftLine[]) {
   return notes;
 }
 
-export function ResultsReport({ report, lines }: ResultsReportProps) {
+export function ResultsReport({
+  report,
+  lines,
+  callHref,
+  shared,
+}: ResultsReportProps) {
   const root = useRef<HTMLElement>(null);
   const share = savingShare(report);
   const afterRatio =
@@ -117,18 +127,19 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="annotation">03</p>
+          {!shared && <p className="annotation">03</p>}
           <h2
             id="summary-heading"
             tabIndex={-1}
             className="mt-2 font-display text-title outline-none"
           >
-            Your estimate
+            {shared ? "The estimate" : "Your estimate"}
           </h2>
         </div>
         <p className="max-w-[46ch] text-sm text-faint">
-          Worked out in your browser, from each provider&apos;s published list
-          prices, last checked {formatCalendarDate(PRICES_CHECKED_ON)}.
+          {shared
+            ? `Saved ${formatCalendarDate(shared.createdAt.slice(0, 10))}, from each provider's published list prices as checked ${formatCalendarDate(shared.pricesCheckedOn)}.`
+            : `Worked out in your browser, from each provider's published list prices, last checked ${formatCalendarDate(PRICES_CHECKED_ON)}.`}
         </p>
       </div>
 
@@ -196,14 +207,19 @@ export function ResultsReport({ report, lines }: ResultsReportProps) {
               a month. It is kept out of every figure above.
             </p>
           </div>
-          <p className="text-sm text-muted lg:col-span-4">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted lg:col-span-4 lg:justify-end">
+            {callHref && (
+              <a href={callHref} className={buttonClass("primary", "compact")}>
+                Ask for a call
+              </a>
+            )}
             <a
               href={`/#${sectionIds.questions}`}
               className="font-semibold text-accent-ink underline underline-offset-4 hover:text-ink"
             >
               What {site.company} gets out of this
             </a>
-          </p>
+          </div>
         </div>
       )}
 

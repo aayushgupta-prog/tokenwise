@@ -1,5 +1,6 @@
 import { handleIntake } from "@/lib/intake/server";
 import type { IntakeResponse } from "@/lib/intake/handler";
+import { visitorAddress } from "@/lib/server/request";
 
 /** Far above the longest description allowed. Anything larger is refused unread when its length is declared. */
 const MAX_BODY_BYTES = 16_000;
@@ -16,15 +17,6 @@ const STATUS: Record<Exclude<IntakeResponse, { ok: true }>["reason"], number> =
     invalid: 502,
     "no-workload": 422,
   };
-
-/** The first address in the chain is the visitor's; the hosting platform sets it. */
-function visitorAddress(request: Request): string {
-  const forwarded = request.headers
-    .get("x-forwarded-for")
-    ?.split(",")[0]
-    ?.trim();
-  return forwarded || request.headers.get("x-real-ip") || "unknown";
-}
 
 function reply(
   body: IntakeResponse | { ok: false; reason: "bad-request" },

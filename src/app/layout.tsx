@@ -19,6 +19,11 @@ const text = Funnel_Sans({
 });
 
 export const metadata: Metadata = {
+  // Share tags need absolute links. Without SITE_URL, Next.js uses this
+  // server's port locally and the project's own address on Vercel.
+  metadataBase: process.env.SITE_URL
+    ? new URL(process.env.SITE_URL)
+    : undefined,
   title: {
     default: `${site.tagline} | ${site.name}`,
     template: `%s | ${site.name}`,

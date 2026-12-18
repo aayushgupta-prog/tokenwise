@@ -6,6 +6,7 @@ import { stagger } from "animejs/utils";
 import { useEffect, useRef, useState } from "react";
 import { easeOut, useAnimeScope } from "@/components/motion/anime";
 import { scrollToAndFocus } from "@/components/motion/scroll";
+import { KEEP_REPORT_ID, KeepReport } from "@/components/results/keep-report";
 import { ResultsReport } from "@/components/results/results-report";
 import { Button } from "@/components/ui/button";
 import { optimiseWorkload } from "@/lib/engine/optimise";
@@ -93,7 +94,17 @@ async function requestIntake(description: string): Promise<IntakeResponse> {
 /** Rendered before the saved draft is read, so the page keeps its shape. */
 const PLACEHOLDER_DRAFT = emptyDraft();
 
-export function WorkloadBuilder() {
+interface WorkloadBuilderProps {
+  /** False when this deployment has nowhere to save reports. */
+  savingEnabled: boolean;
+  /** False when this deployment cannot send email. */
+  emailEnabled: boolean;
+}
+
+export function WorkloadBuilder({
+  savingEnabled,
+  emailEnabled,
+}: WorkloadBuilderProps) {
   const [storedDraft, save] = useStoredDraft();
   const loaded = storedDraft !== null;
   const draft = storedDraft ?? PLACEHOLDER_DRAFT;
@@ -103,6 +114,8 @@ export function WorkloadBuilder() {
   const [report, setReport] = useState<{
     result: WorkloadReport;
     lines: DraftLine[];
+    /** Changes on every calculation, so a share link never outlives its figures. */
+    run: number;
   } | null>(null);
   const [previousLines, setPreviousLines] = useState<DraftLine[] | null>(null);
   /** Counts AI fills, so the "Our guess" marks animate once per fill. */
@@ -231,7 +244,11 @@ export function WorkloadBuilder() {
     }
     setErrors({});
     setFormMessage(null);
-    setReport({ result: optimiseWorkload(result.lines), lines: draft.lines });
+    setReport({
+      result: optimiseWorkload(result.lines),
+      lines: draft.lines,
+      run: (report?.run ?? 0) + 1,
+    });
     focusTarget.current = "summary";
   };
 
@@ -420,7 +437,23 @@ export function WorkloadBuilder() {
         </aside>
       </div>
 
-      {report && <ResultsReport report={report.result} lines={report.lines} />}
+      {report && (
+        <>
+          <ResultsReport
+            report={report.result}
+            lines={report.lines}
+            callHref={savingEnabled ? `#${KEEP_REPORT_ID}` : undefined}
+          />
+          {savingEnabled && (
+            <KeepReport
+              key={report.run}
+              report={report.result}
+              lines={report.lines}
+              emailEnabled={emailEnabled}
+            />
+          )}
+        </>
+      )}
     </div>
   );
 }

@@ -230,7 +230,8 @@ const qualityIds = QUALITIES.map((quality) => quality.id) as [
   ...Quality[],
 ];
 
-const storedLine = z.object({
+/** One line as the browser keeps it. Also checks lines sent to the server. */
+export const draftLineSchema = z.object({
   id: z.string().min(1).max(64),
   label: z.string().max(MAX_LABEL_LENGTH),
   modelId: z.string().max(64),
@@ -248,7 +249,7 @@ const storedLine = z.object({
 
 const storedDraft = z.object({
   description: z.string().max(MAX_DESCRIPTION_LENGTH),
-  lines: z.array(storedLine),
+  lines: z.array(draftLineSchema),
 });
 
 /**
