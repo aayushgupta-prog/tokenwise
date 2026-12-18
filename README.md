@@ -4,7 +4,7 @@ A free LLM cost optimizer for engineers and founders who pay for model APIs. Des
 see what it costs today, which cheaper models fit it, and which pricing levers you are missing. Built
 for Meterline, a fictional company, as a take-home assignment.
 
-- **Live site:** _not deployed yet_
+- **Live site:** https://tokenwise-iota.vercel.app
 - **Demo video:** _not recorded yet_
 
 **Still open:** email is written for

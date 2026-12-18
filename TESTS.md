@@ -110,6 +110,21 @@ prices, $0.1167 against a typical $0.018). Since 2026-12-19 the
 server also logs any call that passes its reservation, and its budget cannot be set above $4.50, which
 leaves $0.50 for calls already in flight.
 
+### The live site
+
+On 2026-12-19 the site at https://tokenwise-iota.vercel.app was tried by hand-run script in a clean Chrome:
+
+- Manual entry: 30,000 requests of 8,000 input and 500 output tokens on Claude Sonnet 5.5 came to $630 a
+  month, which matches the sum done by hand.
+- The Gemini intake filled in two lines from the brief's example. The test ran from India, so the switch-off
+  for the EEA, Switzerland and the UK was not tried live.
+- A report and a lead were saved. The shared page opened in a fresh browser without the visitor's email,
+  company or role.
+- The lead form refused the fourth request in a minute, also when the request claimed another address.
+- None of the 225 responses checked held a secret value, and `.env.local` is not served.
+- No sideways scroll at 320, 390 and 1440 px. Lighthouse on mobile gave 100 for performance,
+  accessibility and best practices on `/`, `/estimate` and a shared report.
+
 ## Not covered
 
 - Real Safari and Firefox, and a real phone with touch: the browser tests use Chrome.

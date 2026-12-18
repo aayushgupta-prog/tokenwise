@@ -117,4 +117,7 @@ Facts recorded during the build:
 - Google's terms shaped that change. Free-tier text may be read by people and used to improve Google's products, so the form now says so. The free tier may not serve visitors in the European Economic Area, Switzerland or the United Kingdom, so the helper is off there.
 - The first live run of the intake found three faults. "900 output tokens" came back as 9,000 and was shown as stated, the prompt contradicted itself on chats and requests, and Gemini 4 Hydrogen often passed the 25-second limit. All three are fixed, and `PROMPTS.md` has the details.
 - Google refused the free tier to the first key's project. A new key worked.
-- Not done on Day 5: the GitHub repo, so CI has never run on GitHub. Also open are deployment, a real email and the three customer conversations.
+- The repo went public on GitHub, and the first CI run passed. The site went live on Vercel at https://tokenwise-iota.vercel.app.
+- Every main feature was tried on the live site: manual entry, the Gemini intake, saving, sharing and the lead form. The fourth lead request in a minute was refused, and a faked address did not get round the limit. This added one report and one lead, both marked as tests.
+- The first version was deployed from the command line, because Vercel could not link to the GitHub repo at first. It is linked now, so a push to `main` deploys the site.
+- Not done on Day 5: a real email and the three customer conversations.

@@ -10,19 +10,19 @@ people, accounts, hours, opinions).
 
 The brief sets no daily tasks. These come from the project's own six-day plan.
 
-| #   | Task                         | Status   | Evidence or what is missing                                                             |
-| --- | ---------------------------- | -------- | --------------------------------------------------------------------------------------- |
-| 1   | Traceable checklist          | Complete | This file, expanded after the audit found gaps                                          |
-| 2   | Inspect repo and tools       | Complete | Version notes in `ARCHITECTURE.md`. API keys and service accounts not checked           |
-| 3   | Set architecture             | Complete | `ARCHITECTURE.md`. Most of the system is still marked planned                           |
-| 4   | Folder structure             | Complete | `src/` matches the layout in `ARCHITECTURE.md`                                          |
-| 5   | Design system                | Complete | `src/app/globals.css`, `docs/DESIGN.md`                                                 |
-| 6   | Landing page                 | Complete | `src/app/page.tsx`. It describes unbuilt features, see the last section                 |
-| 7   | Responsive shared components | Complete | `src/components/ui`, `src/components/site`. No component tests                          |
-| 8   | Initial `ARCHITECTURE.md`    | Complete | All five required topics drafted                                                        |
-| 9   | Initial `BUILD_LOG.md`       | Partial  | Hours recorded. The author still has to write "Learned" and "Stuck on"                  |
-| 10  | GitHub repo                  | Blocked  | No remote, nothing pushed. Needs the author's decision on name, visibility and approval |
-| 11  | Meaningful first commit      | Complete | `f9b84ea`                                                                               |
+| #   | Task                         | Status   | Evidence or what is missing                                                   |
+| --- | ---------------------------- | -------- | ----------------------------------------------------------------------------- |
+| 1   | Traceable checklist          | Complete | This file, expanded after the audit found gaps                                |
+| 2   | Inspect repo and tools       | Complete | Version notes in `ARCHITECTURE.md`. API keys and service accounts not checked |
+| 3   | Set architecture             | Complete | `ARCHITECTURE.md`. Most of the system is still marked planned                 |
+| 4   | Folder structure             | Complete | `src/` matches the layout in `ARCHITECTURE.md`                                |
+| 5   | Design system                | Complete | `src/app/globals.css`, `docs/DESIGN.md`                                       |
+| 6   | Landing page                 | Complete | `src/app/page.tsx`. It describes unbuilt features, see the last section       |
+| 7   | Responsive shared components | Complete | `src/components/ui`, `src/components/site`. No component tests                |
+| 8   | Initial `ARCHITECTURE.md`    | Complete | All five required topics drafted                                              |
+| 9   | Initial `BUILD_LOG.md`       | Partial  | Hours recorded. The author still has to write "Learned" and "Stuck on"        |
+| 10  | GitHub repo                  | Complete | https://github.com/aayushgupta-prog/tokenwise, public since 2026-12-19        |
+| 11  | Meaningful first commit      | Complete | `f9b84ea`                                                                     |
 
 ## Product
 
@@ -103,7 +103,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ## 6. Shareable result URL
 
-- [x] S1 B: Unique public URL per report (Day 4). Evidence: `/r/<id>`, read back from Supabase on 2026-12-19. It needs a deployment to be public
+- [x] S1 B: Unique public URL per report (Day 4). Evidence: `/r/<id>`, read back from Supabase on 2026-12-19. Public on the live site since the same day
 - [x] S2 B: Email and company name stripped from the public version, with a test (Day 4). Evidence: leads are a separate table the page never reads; "keeps email and company out of the public report" in `service.test.ts` and the page HTML check in `e2e/report.spec.ts`
 - [x] S3 B: Models, volumes and savings shown (Day 4). Evidence: the shared page renders the same report as the estimate page
 - [x] S4 B: Dynamic Open Graph image with the savings figure (Day 4). Evidence: `src/app/r/[id]/opengraph-image.tsx`; the browser test fetches it as a PNG
@@ -115,15 +115,15 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [x] K1 B: Allowed framework, justified. Evidence: Next.js, "Why this stack" in `ARCHITECTURE.md`
 - [x] K2 B: TypeScript. Evidence: `strict` in `tsconfig.json`
 - [x] K3 B: No website builder or prebuilt dashboard template. Evidence: hand-written components in `src/components`
-- [ ] K4 B: Lighthouse mobile on the **deployed** URL: performance 85+, accessibility 90+, best practices 90+ (Day 6)
+- [x] K4 B: Lighthouse mobile on the **deployed** URL: performance 85+, accessibility 90+, best practices 90+ (Day 6). Evidence: Lighthouse 13.9.0 gave 100 for all three on `/`, `/estimate` and a shared report on 2026-12-19
 - [ ] K5 B: No secrets in the repo or client bundle (Days 3, 5 and 6)
 - [x] K6 B: LLM calls go through the server (Day 3). Evidence: `/api/intake`. A search of the built client bundle found no key, endpoint or prompt text
 - [ ] K7 B: No private dependencies or closed-source libraries (Day 6)
 
 ## Submission
 
-- [ ] D1 A: Public GitHub repo containing every required file (blocked, see Day 1 status)
-- [ ] D2 A: Live URL that anyone can open (Day 6)
+- [ ] D1 A: Public GitHub repo containing every required file. The repo is public. Some files still wait for the author's own writing
+- [x] D2 A: Live URL that anyone can open (Day 6). Evidence: https://tokenwise-iota.vercel.app, opened in a clean browser on 2026-12-19
 - [ ] D3 A: Google Form submitted before the deadline (Day 6)
 
 ## Required files at the repo root
@@ -135,7 +135,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [ ] F3 A: Demo video link
 - [x] F4 B: Quick start: install, run locally, deploy, environment variables. Evidence: "Quick start", "Configuration" and "Deploy" in `README.md`
 - [x] F5 B: "Decisions" section with 5 trade-offs and why. Evidence: "Decisions" in `README.md`
-- [ ] F6 B: Link to the deployed URL
+- [x] F6 B: Link to the deployed URL. Evidence: top of `README.md`
 
 ### `ARCHITECTURE.md` (drafted Day 1, finished as built)
 
@@ -168,7 +168,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ### `.github/workflows/ci.yml` (Day 5)
 
-- [x] F24 B: Lint, type-check and tests on every push to main. Evidence: `.github/workflows/ci.yml`. It has not run on GitHub, because nothing is pushed
+- [x] F24 B: Lint, type-check and tests on every push to main. Evidence: `.github/workflows/ci.yml`. The first run passed on GitHub on 2026-12-19
 - [ ] F25 B: Latest commit is green
 
 ### `PRICING_SOURCES.md` (Day 2)
