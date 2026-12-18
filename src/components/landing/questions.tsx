@@ -4,7 +4,7 @@ const questions = [
   {
     question: "Is my data stored?",
     answer:
-      "We store nothing until you save a report. A plain-English description is sent to Google’s Gemini API to fill in the form, and Google may use it to improve its products; typing the numbers yourself skips that. Saving stores the report’s models, volumes and savings, plus the email you give us. The public link never shows your email or company name.",
+      "We store nothing you enter until you save a report. A plain-English description is sent to Google’s Gemini API to fill in the form, and Google may use it to improve its products; typing the numbers yourself skips that. Saving stores the report’s models, volumes and savings, plus the email you give us. The public link never shows your email or company name.",
   },
   {
     question: "How accurate is this?",
@@ -14,7 +14,7 @@ const questions = [
   {
     question: "Will a cheaper model be good enough?",
     answer:
-      "For many tasks, yes, but test it on your own prompts before you switch. We group models by public benchmarks for each task and link the evidence. A benchmark is a reason to run a test, not proof.",
+      "For many tasks, yes, but test it on your own prompts before you switch. We group models by public benchmarks for each task. A benchmark is a reason to run a test, not proof.",
   },
   {
     question: "Do I need to connect an API key?",

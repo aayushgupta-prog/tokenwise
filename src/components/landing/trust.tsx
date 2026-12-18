@@ -24,7 +24,7 @@ const priceRecord = [
 
 const privacy = [
   "We never ask for your provider keys or your prompts.",
-  "Nothing is stored until you save a report.",
+  "We store nothing you enter until you save a report.",
   "Public links leave out your email and company name.",
 ];
 

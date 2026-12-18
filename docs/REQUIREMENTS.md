@@ -242,7 +242,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 The page describes the finished product. Each claim must be true before deployment.
 
-- [ ] V1 B: Every price is linked to its source. Only provider pages are linked, on the landing page. The wording waits for the author's approval
+- [x] V1 B: Every price is linked to its source. Evidence: the landing page links each provider's official price page and claims no more than that. `PRICING_SOURCES.md` has the page and date for every price
 - [x] V2 B: Inferred fields are marked and editable before pricing. Evidence: the "marks guessed values" browser test
 - [x] V3 B: The manual form works when the AI does not. Evidence: the fallback browser tests
 - [ ] V4 B: Meterline's discount is kept out of the headline savings

@@ -28,7 +28,7 @@ the prices were last checked, and a link to each provider's price page.
 ## FAQ
 
 **Is my data stored?**
-We store nothing until you save a report. A plain-English description is sent to Google's Gemini API to fill in the form, and Google may use it to improve its products; typing the numbers yourself skips that. Saving stores the report's models, volumes and savings, plus the
+We store nothing you enter until you save a report. A plain-English description is sent to Google's Gemini API to fill in the form, and Google may use it to improve its products; typing the numbers yourself skips that. Saving stores the report's models, volumes and savings, plus the
 email you give us. The public link never shows your email or company name.
 
 **How accurate is this?**

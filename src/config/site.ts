@@ -4,7 +4,7 @@ export const site = {
   company: "Meterline",
   tagline: "See what your LLM bill should be",
   description:
-    "Describe your LLM workload and get the cheaper models, caching and batch pricing that fit it, with every price linked to its source.",
+    "Describe your LLM workload and get the cheaper models, caching and batch pricing that fit it, using prices from each provider's official page.",
 } as const;
 
 export const sectionIds = {
