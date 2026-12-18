@@ -7,7 +7,7 @@ for Meterline, a fictional company, as a take-home assignment.
 - **Live site:** _not deployed yet_
 - **Demo video:** _not recorded yet_
 
-**Still open:** the plain-English intake has not been run against the live API, and email is written for
+**Still open:** email is written for
 Resend but has no sending domain, so the site sends none and says so.
 
 ## Screenshots
@@ -37,13 +37,13 @@ and reports, rate limits and spend are kept in the server's memory.
 Copy `.env.example` to `.env.local`, which Git ignores, and fill in what you need. Every variable
 is explained there. Secrets stay on the server and never reach the browser.
 
-| Variables                             | What they turn on                                                |
-| ------------------------------------- | ---------------------------------------------------------------- |
-| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Saved reports, leads, and limits shared by every server instance |
-| `ANTHROPIC_API_KEY`                   | The plain-English intake, with a budget of $4.50 a UTC day       |
-| `RESEND_API_KEY`, `EMAIL_FROM`        | The email with a report's link (needs a verified sending domain) |
-| `SITE_URL`                            | Absolute links in share tags and email                           |
-| `REPORT_STORE=memory`                 | Keep everything in memory, writing nothing to Supabase           |
+| Variables                             | What they turn on                                                                                   |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Saved reports, leads, and limits shared by every server instance                                    |
+| `GEMINI_API_KEY`                      | The plain-English intake. A free key from [Google AI Studio](https://aistudio.google.com) is enough |
+| `RESEND_API_KEY`, `EMAIL_FROM`        | The email with a report's link (needs a verified sending domain)                                    |
+| `SITE_URL`                            | Absolute links in share tags and email                                                              |
+| `REPORT_STORE=memory`                 | Keep everything in memory, writing nothing to Supabase                                              |
 
 For Supabase, run each file in `supabase/migrations` once, in name order, in the project's SQL
 editor: `20261218000000_reports_and_leads.sql`, then `20261219000000_durable_limits.sql`.
@@ -57,7 +57,12 @@ Any host that runs Next.js works. On Vercel:
 3. Add the variables from the table. **The two Supabase ones are required in production:** without them
    saving is off, and each server instance counts limits and LLM spend separately.
 4. Set `SITE_URL` to the public address, and deploy.
-5. Set a monthly spend limit on the API key in the Anthropic Console, as a second safeguard.
+5. Keep the Gemini key on the free tier, where Google charges nothing. If you turn billing on, set a
+   spend limit there too.
+
+Google's terms allow the free tier to serve visitors everywhere except the European Economic Area,
+Switzerland and the United Kingdom. The intake route turns the AI helper off there, using the country
+header Vercel sends. On another host, send `x-vercel-ip-country` or turn the AI off.
 
 ## Commands
 

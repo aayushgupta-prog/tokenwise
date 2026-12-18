@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = path.join(process.cwd(), "src");
-const SECRETS = ["SUPABASE_SECRET_KEY", "ANTHROPIC_API_KEY", "RESEND_API_KEY"];
+const SECRETS = ["SUPABASE_SECRET_KEY", "GEMINI_API_KEY", "RESEND_API_KEY"];
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -49,7 +49,7 @@ describe("secrets stay on the server", () => {
   it("keeps secret values out of the source", () => {
     for (const { file, text } of files) {
       expect(
-        /sb_secret_[A-Za-z0-9_-]{8,}|sk-ant-[A-Za-z0-9_-]{8,}|re_[A-Za-z0-9]{16,}/.test(
+        /sb_secret_[A-Za-z0-9_-]{8,}|AIza[A-Za-z0-9_-]{30,}|re_[A-Za-z0-9]{16,}/.test(
           text,
         ),
         file,

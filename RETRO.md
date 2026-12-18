@@ -25,8 +25,12 @@ Facts that may help:
 
 ## 3. How the intake prompt evolved, with one input that broke an early version
 
-**[AUTHOR TO WRITE, after the live test]** The prompt has not run against the real API, so no such input
-is known yet.
+**[AUTHOR TO WRITE]**
+
+Facts that may help (details in `PROMPTS.md`, under "What broke on real descriptions"):
+
+- "900 output tokens" came back as 9,000, marked as something the visitor had said.
+- The prompt said to turn chats into requests, but its own example treated chats as requests.
 
 ## 4. AI coding tools: which, for what, what you did not trust, and one time it was wrong
 

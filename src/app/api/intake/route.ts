@@ -1,5 +1,6 @@
 import { handleIntake } from "@/lib/intake/server";
 import type { IntakeResponse } from "@/lib/intake/handler";
+import { needsPaidTier } from "@/lib/intake/region";
 import { visitorAddress } from "@/lib/server/request";
 
 /** Far above the longest description allowed. Anything larger is refused unread when its length is declared. */
@@ -12,6 +13,7 @@ const STATUS: Record<Exclude<IntakeResponse, { ok: true }>["reason"], number> =
     "rate-limited": 429,
     "budget-spent": 503,
     off: 503,
+    region: 403,
     unavailable: 502,
     timeout: 504,
     invalid: 502,
@@ -46,6 +48,10 @@ export async function POST(request: Request) {
   }
   if (typeof description !== "string") {
     return reply({ ok: false, reason: "bad-request" }, 400);
+  }
+
+  if (needsPaidTier(request.headers.get("x-vercel-ip-country"))) {
+    return reply({ ok: false, reason: "region" }, STATUS.region);
   }
 
   const result = await handleIntake(visitorAddress(request), description);

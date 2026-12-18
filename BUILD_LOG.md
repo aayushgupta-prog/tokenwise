@@ -113,4 +113,8 @@ Facts recorded during the build:
 - AutomationBench-AA moved from version 1.0.6 to 1.5 after Day 2. With the same cut-offs, GPT-6.2 Sol fell from frontier to strong for agentic work, and Claude Sonnet 5.5 and Mistral Large 4 fell from strong to basic.
 - Correction to Day 3: an intake call can reserve up to $0.14, not $0.12, when the description uses characters that take three bytes. The budget therefore allows at least 31 calls a day, not 36.
 - The settlement gap from Day 4 needed no database change. Recording the true cost is right, so the fix was room below the ceiling and a log entry.
-- Not done on Day 5: the GitHub repo, so CI has never run on GitHub. Also open are deployment, a live LLM call, a real email and the three customer conversations.
+- The intake moved from Claude to Google Gemini, because the Anthropic API needs prepaid credit. One `fetch` call replaced the Anthropic SDK, and the prompt did not change.
+- Google's terms shaped that change. Free-tier text may be read by people and used to improve Google's products, so the form now says so. The free tier may not serve visitors in the European Economic Area, Switzerland or the United Kingdom, so the helper is off there.
+- The first live run of the intake found three faults. "900 output tokens" came back as 9,000 and was shown as stated, the prompt contradicted itself on chats and requests, and Gemini 4 Hydrogen often passed the 25-second limit. All three are fixed, and `PROMPTS.md` has the details.
+- Google refused the free tier to the first key's project. A new key worked.
+- Not done on Day 5: the GitHub repo, so CI has never run on GitHub. Also open are deployment, a real email and the three customer conversations.

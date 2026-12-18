@@ -1,3 +1,4 @@
+import { confirmStated } from "./stated";
 import { readIntakeOutput, type IntakeLine } from "./validate";
 
 export interface TokenUsage {
@@ -51,7 +52,10 @@ export async function extractWorkload(
       return { ok: false, reason: "timeout", usage: null };
 
     const read = readIntakeOutput(reply.output);
-    if (read.ok) return { ok: true, lines: read.lines, usage: reply.usage };
+    if (read.ok) {
+      const lines = confirmStated(read.lines, description);
+      return { ok: true, lines, usage: reply.usage };
+    }
     return {
       ok: false,
       reason: noLines(reply.output) ? "no-workload" : "invalid",

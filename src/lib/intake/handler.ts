@@ -14,7 +14,7 @@ export type IntakeResponse =
   | { ok: true; lines: IntakeLine[] }
   | {
       ok: false;
-      reason: IntakeFailure | Refusal | "off";
+      reason: IntakeFailure | Refusal | "off" | "region";
       retryAfterSeconds?: number;
     };
 

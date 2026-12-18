@@ -33,6 +33,7 @@ import { useStoredDraft } from "./use-stored-draft";
 const CLIENT_TIMEOUT_MS = 35_000;
 const REASONS = new Set([
   "off",
+  "region",
   "timeout",
   "unavailable",
   "invalid",

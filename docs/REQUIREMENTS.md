@@ -54,7 +54,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 ## 2. Plain-English intake
 
 - [x] I1 B: Text box for a description in the visitor's own words (Day 3). Evidence: "Describe it" on `/estimate`
-- [ ] I2 B: An LLM turns it into workload lines, using structured or JSON output (Day 3). Built in `src/lib/intake/server.ts` with a JSON schema output format, but not yet run against the live API
+- [x] I2 B: An LLM turns it into workload lines, using structured or JSON output (Day 3). Evidence: `src/lib/intake/gemini.ts`, run against the live API on 2026-12-19
 - [x] I3 B: Output validated against a schema in code (Day 3). Evidence: `readIntakeOutput` and `validate.test.ts`
 - [x] I4 B: Extracted fields can be reviewed and edited before any cost is shown (Day 3). Evidence: lines fill the editable form, and nothing is priced until "Calculate savings". Browser test checks no estimate appears first
 - [x] I5 B: Inferred values are marked (Day 3). Evidence: "Our guess" tags until edited, checked in the browser test
@@ -63,7 +63,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [x] I8 B: Invalid data falls back the same way (Day 3). Evidence: `validate.test.ts` and the "fails the schema" browser test
 - [x] I9 B: The tool works with AI turned off (Day 3). Evidence: the browser tests run with `INTAKE_ENABLED=false`
 - [x] I10 B: Costs and recommendations are deterministic code, with no LLM (Days 2 to 4). Evidence: `optimiseWorkload` is a pure function; saving recomputes it on the server ("ignores totals the browser sends" in `service.test.ts`)
-- [ ] I11 A: Tested with a live key (Day 3). Waiting on an Anthropic API key
+- [x] I11 A: Tested with a live key (Day 3). Evidence: eight descriptions on 2026-12-19, recorded in `PROMPTS.md`
 
 ## 3. Cost engine
 
@@ -98,7 +98,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [x] L5 B: Per-IP rate limit on the lead form (Day 4). Evidence: 3 a minute and 10 a day, counted in Supabase. The same database function let exactly 3 of 20 simultaneous requests through in a live check
 - [x] L6 B: Per-IP rate limit on the LLM endpoint (Day 3). Evidence: 3 a minute and 20 a day, counted in Supabase by the same function
 - [x] L7 B: Maximum input length on both (Days 3 and 4). Evidence: intake 2,000 characters; lead fields 254, 100 and 60 characters and a 4 KB body, each checked in the browser and on the server ("refuses a long company" in `service.test.ts`)
-- [x] L8 B: A visitor cannot run up more than $5 a day on the LLM key (Day 3). Evidence: `guard.ts` and `20261219000000_durable_limits.sql`. The budget stops at $4.50 and the database at $5. The key should also get a Console spend limit
+- [x] L8 B: A visitor cannot run up more than $5 a day on the LLM key (Day 3). Evidence: `guard.ts` and `20261219000000_durable_limits.sql`. The budget stops at $4.50 and the database at $5. The Gemini key is meant to stay on the free tier, where nothing is charged
 - [x] L9 B: Abuse choices documented, including what happens when the cap is hit (Day 3). Evidence: "Abuse protection" in `ARCHITECTURE.md`
 
 ## 6. Shareable result URL
@@ -162,7 +162,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 ### `TESTS.md` (Day 5)
 
 - [x] F20 B: Every automated test listed: file, what it covers, how to run it. Evidence: `TESTS.md` names every file
-- [x] F21 B: 8 or more tests in total, all passing for a reviewer. Evidence: 450 unit tests and 34 browser tests, all passing on 2026-12-19
+- [x] F21 B: 8 or more tests in total, all passing for a reviewer. Evidence: 485 unit tests and 36 browser tests, all passing on 2026-12-19
 - [x] F22 B: 5 or more on the cost engine, one proving levers are not double-counted. Evidence: `src/lib/engine/*.test.ts`
 - [x] F23 B: 2 or more on validating LLM output. Evidence: 14 tests in `src/lib/intake/validate.test.ts`
 
@@ -184,7 +184,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 ### `PROMPTS.md` (Day 3)
 
 - [x] F30 B: Full prompts and output schema. Evidence: `PROMPTS.md`, matched to the code by a test
-- [ ] F31 B: Why they are written that way, and what was tried and did not work. The reasons are written. What failed on real descriptions needs a live key
+- [x] F31 B: Why they are written that way, and what was tried and did not work. Evidence: "Why it is written this way" and "What broke on real descriptions" in `PROMPTS.md`
 
 ### `GTM.md` (Day 5, 300 to 700 words)
 
@@ -226,7 +226,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ## Git history
 
-- [ ] G1 B: Commits on 5 or more distinct calendar days in the window. 4 of 5 so far: `git log --pretty=format:"%ad" --date=short | sort -u | wc -l`
+- [x] G1 B: Commits on 5 or more distinct calendar days in the window. 5 of 5: `git log --pretty=format:"%ad" --date=short | sort -u | wc -l`
 - [ ] G2 B: Conventional Commits with meaningful messages, kept up to the last commit
 - [ ] G3 B: Commit each piece when it is finished, not in batches. Day 1 was committed in batches
 

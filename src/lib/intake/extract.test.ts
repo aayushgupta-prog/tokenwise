@@ -34,6 +34,17 @@ describe("extractWorkload", () => {
     if (result.ok) expect(result.lines).toHaveLength(1);
   });
 
+  it("marks a number the description never gave as a guess", async () => {
+    const claimed = { ...line, stated: ["modelId", "requestsPerMonth"] };
+    const result = await extractWorkload(
+      "a GPT-5.5 bot with 10k chats a month",
+      answering({ lines: [claimed] }),
+      { timeoutMs: 1_000 },
+    );
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.lines[0].stated).toEqual(["modelId"]);
+  });
+
   it("reports invalid output, keeping the tokens it cost", async () => {
     const result = await extractWorkload(
       "a bot",

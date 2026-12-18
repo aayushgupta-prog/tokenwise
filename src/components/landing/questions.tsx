@@ -4,7 +4,7 @@ const questions = [
   {
     question: "Is my data stored?",
     answer:
-      "Not until you save a report. A plain-English description is sent to an AI provider to fill in the form; typing the numbers yourself skips that. Saving stores the report’s models, volumes and savings, plus the email you give us. The public link never shows your email or company name.",
+      "We store nothing until you save a report. A plain-English description is sent to Google’s Gemini API to fill in the form, and Google may use it to improve its products; typing the numbers yourself skips that. Saving stores the report’s models, volumes and savings, plus the email you give us. The public link never shows your email or company name.",
   },
   {
     question: "How accurate is this?",

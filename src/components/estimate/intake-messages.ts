@@ -14,6 +14,8 @@ export function intakeMessage(
   switch (reason) {
     case "off":
       return `The AI helper is turned off right now. ${FORM}`;
+    case "region":
+      return `The AI helper is not available in your country yet. ${FORM}`;
     case "timeout":
       return `The AI helper took too long, so nothing was filled in. ${FORM}`;
     case "unavailable":

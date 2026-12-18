@@ -4,8 +4,8 @@ Two suites, both run before every commit. Neither calls the paid LLM API or writ
 
 | Suite   | Command            | Runs on                                       | Last result (2026-12-19) |
 | ------- | ------------------ | --------------------------------------------- | ------------------------ |
-| Unit    | `npm test`         | Vitest, in Node, with Postgres in memory      | 450 passed, 22 files     |
-| Browser | `npm run test:e2e` | Playwright, a production build, desktop/phone | 34 passed                |
+| Unit    | `npm test`         | Vitest, in Node, with Postgres in memory      | 485 passed, 25 files     |
+| Browser | `npm run test:e2e` | Playwright, a production build, desktop/phone | 36 passed                |
 
 `npm run check` runs the format check, lint, type-check and the unit tests together.
 
@@ -21,6 +21,9 @@ Run one file with `npx vitest run <file>`.
 | `src/lib/catalogue/tiers.test.ts`               | Scores become tiers by the cut-offs, no score means no recommendation, and every tier matches MODEL_TIERS.md                                                                                               |
 | `src/lib/intake/validate.test.ts`               | **LLM output validation:** accepts output that fits the schema, rejects output that does not, and marks guessed fields                                                                                     |
 | `src/lib/intake/extract.test.ts`                | **LLM output handling:** invalid output, no workload, failed call, timeout, and a call that ignores cancellation                                                                                           |
+| `src/lib/intake/gemini.test.ts`                 | **The Gemini call:** what is sent, thinking counted as output, and replies that are cut off, not JSON, missing usage or an HTTP error (fetch mocked)                                                       |
+| `src/lib/intake/stated.test.ts`                 | A number counts as stated only if the visitor wrote it: misread and calculated numbers, 40k, 2 lakh, and chats that are not requests                                                                       |
+| `src/lib/intake/region.test.ts`                 | Where Google's terms rule out the free tier                                                                                                                                                                |
 | `src/lib/intake/prompt.test.ts`                 | The prompt matches PROMPTS.md, offers every model, and a description cannot close its own tag                                                                                                              |
 | `src/lib/intake/guard.test.ts`                  | Per-address limits and the daily budget, including calls in flight and the reset at midnight UTC                                                                                                           |
 | `src/lib/intake/handler.test.ts`                | One request from start to finish: off, rate-limited, over budget, failed, limits unreachable, and a call that costs more than it reserved                                                                  |
@@ -102,12 +105,14 @@ connections. Every row the test wrote was deleted afterwards by exact date or ke
 
 **Above the cap, on purpose.** Settlement records the real cost even when it passes the cap, as the
 $0.20 row shows, because hiding it would let later calls spend money that is already gone. The
-reservation is built as an upper bound (here $0.1167 against a typical $0.018). Since 2026-12-19 the
+reservation is built as an upper bound (in this test, at Claude Opus 5.5
+prices, $0.1167 against a typical $0.018). Since 2026-12-19 the
 server also logs any call that passes its reservation, and its budget cannot be set above $4.50, which
 leaves $0.50 for calls already in flight.
 
 ## Not covered
 
 - Real Safari and Firefox, and a real phone with touch: the browser tests use Chrome.
-- A live LLM call: the intake is tested with stubbed model calls only.
+- A live LLM call in the automated tests, which use stubbed replies. The live API was tried by hand on
+  2026-12-19 with eight descriptions, and once through the page in Chrome. See `PROMPTS.md`.
 - Sending email: Resend is not configured.

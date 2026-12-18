@@ -51,7 +51,7 @@ export function IntakePanel({
           Describe it
         </h2>
         <p className="mt-2 max-w-[60ch] text-muted">
-          Write it the way you would explain it to a colleague. Claude fills in
+          Write it the way you would explain it to a colleague. Gemini fills in
           the form and marks every value it had to guess.
         </p>
       </div>
@@ -109,8 +109,10 @@ export function IntakePanel({
       </div>
 
       <p id="description-privacy" className="max-w-[70ch] text-sm text-faint">
-        Your description goes to Anthropic&apos;s API only when you press the
-        button. We do not store it.
+        Your description goes to Google&apos;s Gemini API only when you press
+        the button. We do not store it, but Google may use it to improve its
+        products and people there may read it. Leave out names, secrets and
+        anything confidential.
       </p>
 
       <div

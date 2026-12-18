@@ -149,3 +149,14 @@ test("shows the full report: summary, savings by change and each line's options"
   await expect(headline.locator("[aria-hidden]")).toHaveText(lineToday);
   await expect(headline.locator(".sr-only")).toHaveText(lineToday);
 });
+
+test("the AI helper is held back where Google requires its paid tier", async ({
+  request,
+}) => {
+  const answer = await request.post("/api/intake", {
+    headers: { "x-vercel-ip-country": "DE" },
+    data: { description: "a bot" },
+  });
+  expect(answer.status()).toBe(403);
+  expect(await answer.json()).toEqual({ ok: false, reason: "region" });
+});

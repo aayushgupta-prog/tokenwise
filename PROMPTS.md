@@ -3,23 +3,22 @@
 The product uses an LLM in one place: turning a visitor's description of their workload into form
 lines. Costs and recommendations never use an LLM. They come from the engine in `src/lib/engine`.
 
-Status on 2026-12-17: the prompt is written and its handling is tested with stubbed replies. It has
-**not yet been run against the live API**, because no key is set up. The section on what did not work
-records only what happened while building, and will grow once real descriptions are tried.
+Status on 2026-12-19: tested against the live Gemini API. What broke, and the fix, is in the last section.
 
 ## The call
 
-| Setting           | Value                                                | Why                                                                                     |
-| ----------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Model             | `claude-opus-5-5`, changeable with `INTAKE_MODEL`    | Anthropic's default model. The cost cap reads the price of whichever model is set       |
-| Effort            | `low`                                                | Extraction needs little reasoning. Thinking cannot be turned off on this model          |
-| Max output tokens | 4,096                                                | Ten lines of JSON need about 1,500. The rest is room for thinking. It caps the cost too |
-| Output format     | JSON schema from Zod, through `output_config.format` | The API keeps the reply to this shape                                                   |
-| Timeout           | 25 seconds, one attempt, no retries                  | A retry doubles the cost and the wait. The form is always the fallback                  |
-| Fallback models   | None                                                 | A fallback model has its own price, which would break the worst-case cost reservation   |
+| Setting           | Value                                                   | Why                                                                                                                      |
+| ----------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Model             | `gemini-3.5-flash-lite`, changeable with `INTAKE_MODEL` | Free on Google's free tier, and steady. See the last section for the model it replaced                                   |
+| Thinking level    | `low`                                                   | Extraction needs little reasoning                                                                                        |
+| Max output tokens | 4,096                                                   | Ten lines of JSON need about 1,500. The rest is room for thinking. It caps the cost too                                  |
+| Output format     | JSON schema from Zod, through `response_format`         | The API keeps the reply to this shape                                                                                    |
+| Stored by Google  | `store: false`                                          | Google need not keep the request for later retrieval. On the free tier it may still use the text to improve its products |
+| Timeout           | 25 seconds in all, one retry, only after a 503          | A 503 means Gemini was too busy to start. Any other failure goes straight to the form                                    |
+| Fallback models   | None                                                    | A fallback model has its own price, which would break the worst-case cost reservation                                    |
 
 Code: `src/lib/intake/prompt.ts` (text), `src/lib/intake/validate.ts` (schema and checks),
-`src/lib/intake/server.ts` (the call). A test fails if the prompt below differs from the code.
+`src/lib/intake/gemini.ts` (the call). A test fails if the prompt below differs from the code.
 
 ## System prompt
 
@@ -84,9 +83,9 @@ quality: one of these ids. Use good-enough unless the description says otherwise
 - good-enough: "Good enough is fine"
 - cheapest: "Cheapest that works"
 
-requestsPerMonth: API calls per month, a whole number. Convert per day to per month by multiplying by 30. If the description counts conversations, sessions or jobs rather than API calls, estimate the calls in each, multiply, and do not list requestsPerMonth in stated. A support chat is usually about 4 calls.
+requestsPerMonth: API calls per month, a whole number. Convert per day to per month by multiplying by 30. A count given for a daily or nightly job is for one run, so multiply it by 30 too. If the description counts conversations, sessions or jobs rather than API calls, estimate the calls in each, multiply, and do not list requestsPerMonth in stated. A support chat is usually about 4 calls, so 10k chats a month is 40000.
 
-inputTokens and outputTokens: average tokens per API call, whole numbers. A word is about 1.3 tokens and a page of text about 600 tokens. Input includes the system prompt, any retrieved context and, in chat, the earlier turns that are sent again. A "long system prompt" is usually 2,000 to 4,000 tokens. Labels and short classifications are usually under 50 output tokens.
+inputTokens and outputTokens: average tokens per API call, whole numbers. If the description gives them, copy them digit for digit. A word is about 1.3 tokens and a page of text about 600 tokens. Input includes the system prompt, any retrieved context and, in chat, the earlier turns that are sent again. A "long system prompt" is usually 2,000 to 4,000 tokens. Labels and short classifications are usually under 50 output tokens.
 
 repeatedInputPercent: the percentage of input tokens that is the same at the start of every call, such as the system prompt, examples and shared documents. From 0 to 100.
 
@@ -95,7 +94,7 @@ deferrablePercent: the percentage of calls that could wait up to 24 hours for an
 cachesToday: true only if the description says prompt caching is already used.
 batchesToday: true only if the description says a batch API is already used.
 
-stated: the field names whose values the description gives directly, such as a named model or "40k chats a month" for requestsPerMonth. Leave out every value you estimated, converted from another unit or chose as a default.
+stated: the field names whose values the description gives directly, such as a named model or "40k requests a month" for requestsPerMonth. Leave out every value you estimated, converted from another unit or chose as a default.
 ```
 
 ## User message
@@ -288,5 +287,33 @@ used. The browser checks the route's answer with the same function before fillin
   with it. The spend cap needs that usage, and a bad reply should count as invalid output rather than
   a failed call. The code now calls `messages.create()` with the same format and parses the text itself.
 
-Not yet known: how the prompt handles real descriptions. Inputs that break it will be recorded here,
-with the fix, once a live key is set up.
+- On 2026-12-19 the intake moved from Claude to Gemini, before any live call, because the Anthropic API
+  needs prepaid credit. The prompt text did not change. Gemini reports thinking tokens apart from output
+  tokens but bills them at the same price, so the spend count adds the two together.
+
+## What broke on real descriptions
+
+On 2026-12-19, eight descriptions went through the intake on the live API, in several rounds: the brief's
+example, one with every number given, emails per day, an unrelated message, an injection attempt, one in
+Hinglish, one giving only a monthly bill, and one naming a model we do not list.
+
+- **A misread number passed as fact.** "900 output tokens" came back as 9,000, listed as stated, so the
+  form would have shown a tenfold error with no warning. The prompt now says to copy token counts digit
+  for digit, and it read 900 in all seven later runs. The real fix is in code: `confirmStated` in
+  `src/lib/intake/stated.ts` keeps a number as stated only if it appears in the visitor's text.
+- **The prompt contradicted itself.** It said to turn chats into API calls, yet gave "40k chats a month"
+  as an example of a stated request count. After an edit, the brief's example came back as 40,000
+  requests, not 160,000. The example now says "40k requests a month", and the code no longer accepts a
+  count of chats, conversations or sessions as a count of requests.
+- **"A nightly job that tags 200k tickets"** was read as 200,000 a month in some runs and 6 million in
+  others. The prompt now says a count for a daily or nightly job is for one run.
+- **The first model was too slow.** `gemini-4-hydrogen` took from 7 to 60 seconds on the free tier, and
+  most calls passed the 25-second limit. `gemini-3.5-flash-lite` usually took 1 to 10 seconds, 18 at
+  the slowest.
+
+It held up on the rest: the injection attempt was ignored, the unrelated message gave no lines, and
+"roz 2 lakh messages" became 6 million requests a month.
+
+Still true: the free tier is sometimes too busy. In the last round 1 call in 9 failed even after its
+retry, which sends the visitor to the form. With no model or volume given, the values are guesses, and
+the model picked for "OpenAI" changed between runs. All of them are marked "Our guess".

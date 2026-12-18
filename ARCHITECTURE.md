@@ -9,7 +9,7 @@ flowchart LR
   visitor([Visitor]) --> landing[Landing page<br/>token meter]
   landing --> form[Workload form<br/>saved in the browser]
   form -- description --> intake[Intake route<br/>/api/intake]
-  intake -- guarded call --> llm[(Claude API)]
+  intake -- guarded call --> llm[(Gemini API)]
   intake -- limits, budget --> db
   llm -- JSON --> schema{Zod schema}
   schema -- valid --> review[Review and edit<br/>inferred fields marked]
@@ -96,7 +96,9 @@ When a user must stay on a frontier model, routing is offered as an option but l
   `src/app/globals.css`. No component kit, so the share image and the page look like one product.
 - **Zod.** Checks the LLM output, the route's answer in the browser, and drafts restored from storage.
   The same schema, converted to JSON Schema, is the structured output format sent to the API.
-- **Anthropic SDK.** The official client, called only on the server. The key never reaches the browser.
+- **Gemini API, through `fetch`.** The free tier costs nothing, which this project needs. The call is one
+  POST in `src/lib/intake/gemini.ts`, so no SDK is installed. The price is privacy: on the free tier
+  Google may use the text to improve its products and people may read it. The form says so.
 - **Supabase.** Postgres with row-level security, so the split between public reports and
   private leads is enforced by the database as well as by code.
 - **Vitest and Playwright.** The engine and intake logic are pure, so most risk is covered by fast unit
@@ -113,7 +115,8 @@ The LLM is called in one place, `src/lib/intake/server.ts`, once per press of "F
 - **Input.** At most 2,000 characters, checked in the browser and again on the server. Request bodies
   over 16 KB are refused.
 - **Output.** At most 4,096 tokens, thinking included, at low effort.
-- **Time.** 25 seconds, one attempt, no retries. The browser gives up at 35 seconds.
+- **Time.** 25 seconds in all. The call is repeated once, only after a 503, which Gemini sends when it is
+  too busy to start. The browser gives up at 35 seconds.
 - **Money.** Before each call the route reserves the most that call could cost: every byte of input
   priced as a token, plus the full output allowance, at the model's catalogue price. Calls run only
   while reservations and real spend together stay under the daily budget, so requests arriving at the
@@ -121,9 +124,15 @@ The LLM is called in one place, `src/lib/intake/server.ts`, once per press of "F
   usage report. If no usage comes back, after a timeout for example, the full reservation stays spent.
   The reservation is one atomic statement in Supabase (`reserve_llm_spend`), so every server instance
   draws on the same budget and a restart does not reset it.
-- **Budget.** $4.50 a UTC day. `INTAKE_DAILY_BUDGET_USD` can lower it but not raise it. On Claude Opus
-  5.5 a call reserves $0.12 to $0.14, depending on the length and script of the description, so at
-  least 31 calls fit in a day, and more in practice because most calls cost far less than that.
+- **Budget.** $4.50 a UTC day. `INTAKE_DAILY_BUDGET_USD` can lower it but not raise it. On Gemini 3.5
+  Flash-Lite a call reserves $0.013 to $0.015, depending on the length and script of the description, so at
+  least 300 calls fit in a day. Spend is counted at Google's paid prices even while the key is on the
+  free tier and nothing is charged, so the cap already holds if billing is ever turned on.
+- **Google's own limits.** The free tier also caps requests a minute and a day. Past that, Gemini answers
+  429, the visitor is sent to the form, and the reservation stays spent because no usage comes back.
+- **Region.** Google's terms keep the free tier from serving visitors in the European Economic Area,
+  Switzerland and the United Kingdom. The route answers 403 there without calling the model, going by
+  the country header Vercel sets. A request with no country header is let through.
 
 ### Abuse protection, and what a visitor sees
 
@@ -174,10 +183,9 @@ Limits that remain:
   that undercounts. If it happens, the server logs it and later calls see the true total. The budget
   also stops $0.50 short of the $5 ceiling, so only calls already in flight could pass $5, and only if
   together they cost $0.50 more than they reserved.
-- The worst-case estimate assumes the request as it is built today: no prompt caching (cache writes
-  bill at 1.25 times input) and no fallback model. Changing either means changing the estimate.
-- The budget counts this site's calls only. As a backstop, the API key should also have a monthly
-  spend limit in the Anthropic Console; that setting is outside this code and has not been checked.
+- The worst-case estimate assumes the request as it is built today: no paid tools and no fallback model. Changing either means changing the estimate.
+- The budget counts this site's calls only. On the free tier Google charges nothing. If
+  billing is turned on, the key should also have a spend limit at Google, which is outside this code.
 
 ### Saving and leads
 

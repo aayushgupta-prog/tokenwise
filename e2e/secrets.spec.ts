@@ -7,10 +7,10 @@ import { expect, test } from "@playwright/test";
  */
 const LEAKS = [
   /SUPABASE_SECRET_KEY/,
-  /ANTHROPIC_API_KEY/,
+  /GEMINI_API_KEY/,
   /RESEND_API_KEY/,
   /sb_secret_[A-Za-z0-9_-]{8,}/,
-  /sk-ant-[A-Za-z0-9_-]{8,}/,
+  /AIza[A-Za-z0-9_-]{30,}/,
   /service_role/,
 ];
 

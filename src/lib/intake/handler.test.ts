@@ -6,7 +6,7 @@ import { IntakeGuard, dailyBudgetUsd } from "./guard";
 import { createIntakeHandler, worstCaseCostUsd } from "./handler";
 import type { ModelCall } from "./extract";
 
-const model = findModel("claude-opus-5-5");
+const model = findModel("gemini-3.5-flash-lite");
 const line = {
   label: "Support bot",
   modelId: "gpt-5.5",
