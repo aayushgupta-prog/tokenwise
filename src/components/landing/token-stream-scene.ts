@@ -106,6 +106,11 @@ export interface TokenStreamOptions {
 
 export interface TokenStream {
   resize(width: number, height: number): void;
+  /**
+   * Compiles the shaders without blocking the page where the browser can
+   * compile in parallel. Resolves when the first frame can draw.
+   */
+  prepare(): Promise<void>;
   /** Advances the stream by `seconds` and draws one frame. */
   render(seconds: number): void;
   /** 0 with the hero in view, 1 once it has scrolled away. */
@@ -243,6 +248,9 @@ export function createTokenStream(
       uniforms.uSize.value = narrow ? 3 : 3.6;
       ring.position.set(0, uniforms.uPinchY.value, 0);
       ring.scale.setScalar(ringRadius);
+    },
+    async prepare() {
+      await renderer.compileAsync(scene, camera);
     },
     render(seconds) {
       uniforms.uTime.value += seconds;

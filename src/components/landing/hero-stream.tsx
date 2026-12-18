@@ -72,6 +72,10 @@ function canUseWebGl(): boolean {
  * and is fully disposed on unmount. Purely decorative, hidden from assistive
  * technology.
  */
+function yieldToPage() {
+  return new Promise<void>((resolve) => setTimeout(resolve, 0));
+}
+
 export function HeroStream() {
   const box = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -93,6 +97,9 @@ export function HeroStream() {
           import("./token-stream-scene"),
           loadMotion(),
         ]);
+        // Give the page a turn between evaluating Three.js and building the
+        // scene, so neither lands in one long task.
+        await yieldToPage();
         if (disposed) return;
 
         const narrow = window.innerWidth < 768;
@@ -110,6 +117,16 @@ export function HeroStream() {
         const resize = () =>
           stream.resize(container.clientWidth, container.clientHeight);
         resize();
+        try {
+          await stream.prepare();
+        } catch {
+          stream.dispose();
+          return;
+        }
+        if (disposed) {
+          stream.dispose();
+          return;
+        }
         const resizer = new ResizeObserver(resize);
         resizer.observe(container);
 
