@@ -67,3 +67,22 @@ Facts recorded during the build:
 - Playwright's cached browsers did not match the installed version, so the browser tests use the installed Chrome instead of downloading new ones.
 - Next.js adds its own `role="alert"` element for route announcements, so tests look for the form's alert inside `main`.
 - Not done on Day 3: a live call to the API, because there is no key yet. The limits are kept in server memory, which holds for one server instance only.
+
+## Day 4 — 2026-12-18
+
+**Hours worked:** _to be filled in by the author_
+
+**Shipped today:** Saving and sharing. Under the results, a share link and one email form, worded by the saving: a call request with Meterline above $1,000 a month, a price-drop signup under $50, and the report by email in between. The server recomputes every saved report from its lines, keeps email, company and role in a separate leads table, and limits saves and leads per address. Each report has a public page at `/r/<id>` with a generated share image, X card tags and a link to start an estimate of one's own. The Supabase tables and the Resend sender are written; until their accounts exist, reports live in memory and the page says no email is sent. The same day also brought the landing page's scroll motion and Three.js hero (see `docs/DESIGN.md`). 29 new unit tests and 10 new browser tests.
+
+**Learned:** _to be written by the author_
+
+**Stuck on:** _to be written by the author_
+
+**Tomorrow:** Create the Supabase project and Resend account, then send a real email and move the intake and lead limits to the shared store.
+
+Facts recorded during the build:
+
+- Next.js loads a module once for API routes and again for pages, so an in-memory store kept at module level was empty on the public page. It is now kept once per process.
+- Without `SITE_URL`, a hard-coded fallback address sent share-image links to the wrong port. The layout now sets `metadataBase` only when `SITE_URL` is set and otherwise leaves it to Next.js, which uses the server's port locally and the project address on Vercel.
+- The share image renderer needs `display: flex` on any element with more than one child and treats a React fragment as a row, so text is passed as single strings and the bars sit in an explicit column.
+- Not done on Day 4: the Supabase project, a real email, and the shared store for rate limits. Price-drop alerts are collected but nothing sends them yet.

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: the catalogue and cost engine (Day 2), and the workload form with plain-English intake (Day 3), are built. Parts marked **planned** are not built yet. This file is updated as they land.
+Status: the catalogue and cost engine (Day 2), the workload form with plain-English intake (Day 3), and saving, sharing and leads (Day 4) are built. Saving runs on Supabase and email on Resend once their accounts exist; until then the code runs against an in-memory store and sends no email. This file is updated as parts land.
 
 ## System
 
@@ -16,11 +16,12 @@ flowchart LR
   form --> review
   review --> engine[Cost engine<br/>pure TypeScript]
   catalogue[(Model catalogue<br/>prices, tiers, sources)] --> engine
-  engine --> results[Results page<br/>planned]
-  results -- save --> api[Report route<br/>planned]
-  api --> db[(Supabase)]
+  engine --> results[Results page]
+  results -- lines only --> api[Report and lead routes<br/>recompute, rate-limit]
+  api --> db[(Supabase<br/>reports, leads)]
   api --> mail[Resend email]
-  db -- public fields only --> share[Public report + OG image<br/>planned]
+  db -- reports table only --> share[Public report /r/id<br/>share image, X card]
+  share -- start your own --> form
 ```
 
 ## Data flow: from a sentence to a report
@@ -34,9 +35,14 @@ flowchart LR
 4. The visitor reviews every field. Values the description did not state are marked "Our guess" until
    edited. No cost is calculated before the visitor presses Calculate savings.
 5. The engine, a pure function of workload and catalogue, returns costs, lever savings and reasons.
-6. Saving stores the workload, the result and the catalogue version. The server recomputes the result
-   instead of trusting totals sent by the browser.
-7. The public page reads only non-personal columns. Email and company live in a separate leads table.
+6. Saving sends only the lines. The server checks them with the same schema and rules as the form,
+   recomputes the report, and stores the lines, the result and the price-check date under a random
+   12-character id (72 bits). Totals sent by the browser are ignored.
+7. The email form appears only under the results. Its request names a saved report; email, company,
+   role and spend band go to the leads table, then Resend sends one email with the report's link.
+8. The public page `/r/<id>` reads the reports table only, so the visitor's details cannot reach it.
+   It is not indexed, because line names are the visitor's own words, and ends with a link to start
+   an estimate of one's own. Its share image is drawn from the saved figures.
 
 ## Lever order
 
@@ -137,6 +143,22 @@ planned for reports (Supabase) holds them, the cap is only guaranteed with one i
 independent of this code, the API key should also have a monthly spend limit set in the Anthropic
 Console.
 
+### Saving and leads
+
+| Limit                     | Value                         | When it is hit                                          |
+| ------------------------- | ----------------------------- | ------------------------------------------------------- |
+| Report saves, per address | 10 a minute, 100 a day        | 429 with Retry-After. The page says when to try again   |
+| Lead form, per address    | 3 a minute, 10 a day          | The same                                                |
+| Request size              | 32 KB for a report, 4 KB lead | 413                                                     |
+| Email, company, role      | 254, 100 and 60 characters    | The field stops accepting text. The server refuses more |
+| Hidden form field filled  | Any value                     | 400, nothing stored. People never see the field         |
+| No store set up           | No Supabase settings          | The share link and email form are not shown             |
+| No email service set up   | No Resend settings            | The form promises no email and says none was sent       |
+
+Both tables have row-level security on and no policies, so the browser-facing keys can read
+nothing. Only the server's secret key reaches them. These limits share the known gap below: they are
+counted in server memory, per instance.
+
 ## At 10,000 reports a day
 
 Calculation costs almost nothing. The pressure points would be LLM spend, share images and email.
@@ -155,6 +177,10 @@ src/lib/catalogue/       models, prices and quality tiers
 src/lib/engine/          cost engine and its assumptions
 src/lib/workload/        form state, validation and saved drafts
 src/lib/intake/          intake prompt, output checks, abuse guard, server call
+src/lib/reports/         saving, leads, email, rate limits; Supabase and memory stores
+src/lib/server/          request helpers shared by the API routes
+src/components/results/  the report, the share link and the email form
+supabase/migrations/     the database tables and their access rules
 src/components/estimate/ the workload form page
 e2e/                     browser tests
 src/lib/                 other pure logic, with tests beside it

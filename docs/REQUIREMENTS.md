@@ -27,7 +27,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 ## Product
 
 - [ ] P1 A: Final product name chosen. Naming is part of the test, and an LLM cost product called Tokenwise already exists (Day 1)
-- [ ] P2 B: Free, with no login (Day 4)
+- [x] P2 B: Free, with no login (Day 4). Evidence: no account or sign-in anywhere; the email form is optional and comes after the results
 - [ ] P3 B: A cold visitor can go from landing page to cost breakdown without help (Day 4)
 - [ ] P4 B: Good enough to launch on Product Hunt: no dead ends or placeholder features (Day 6)
 
@@ -62,7 +62,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [x] I7 B: Timeout falls back the same way (Day 3). Evidence: two timeout tests in `extract.test.ts`, one where the call ignores cancellation
 - [x] I8 B: Invalid data falls back the same way (Day 3). Evidence: `validate.test.ts` and the "fails the schema" browser test
 - [x] I9 B: The tool works with AI turned off (Day 3). Evidence: the browser tests run with `INTAKE_ENABLED=false`
-- [ ] I10 B: Costs and recommendations are deterministic code, with no LLM (Days 2 to 4)
+- [x] I10 B: Costs and recommendations are deterministic code, with no LLM (Days 2 to 4). Evidence: `optimiseWorkload` is a pure function; saving recomputes it on the server ("ignores totals the browser sends" in `service.test.ts`)
 - [ ] I11 A: Tested with a live key (Day 3). Waiting on an Anthropic API key
 
 ## 3. Cost engine
@@ -80,35 +80,35 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ## 4. Results page
 
-- [ ] R1 B: Headline current monthly spend, optimised monthly spend and annual savings (Day 4)
-- [ ] R2 B: Per line: current model and cost, recommended change, savings, one-sentence reason (Day 4)
-- [ ] R3 B: Top three model options per line: price, quality tier, trade-off (Day 4)
-- [ ] R4 B: Chart of what downgrade, caching, batch and routing each contribute (Day 4)
-- [ ] R5 B: Savings over $1,000 a month: Meterline shown prominently, call offered (Day 4)
-- [ ] R6 B: Savings under $50 a month, or already efficient: says so and invents nothing (Day 4)
-- [ ] R7 B: In that case, a "tell me when prices drop for my stack" signup (Day 4)
+- [x] R1 B: Headline current monthly spend, optimised monthly spend and annual savings (Day 4). Evidence: `results-report.tsx`; "shows the full report" browser test
+- [x] R2 B: Per line: current model and cost, recommended change, savings, one-sentence reason (Day 4). Evidence: `line-result-card.tsx`, reason from `explainLine`
+- [x] R3 B: Top three model options per line: price, quality tier, trade-off (Day 4). Evidence: the options table in `line-result-card.tsx`, checked in the browser test
+- [x] R4 B: Chart of what downgrade, caching, batch and routing each contribute (Day 4). Evidence: `lever-chart.tsx`, a list of six rows checked in the browser test
+- [ ] R5 B: Savings over $1,000 a month: Meterline shown prominently, call offered (Day 4). Built: the Meterline panel with "Ask for a call", which leads to a call request stored as a lead. Unticked until requests reach a real store (L3)
+- [x] R6 B: Savings under $50 a month, or already efficient: says so and invents nothing (Day 4). Evidence: the `low` band panel in `results-report.tsx`, which states the exact figure
+- [ ] R7 B: In that case, a "tell me when prices drop for my stack" signup (Day 4). Built: the low-band form stores a `price-alert` lead. Unticked until it reaches a real store (L3). Sending the alerts themselves is not built
 - [ ] R8 B: Polished enough to screenshot and share (Day 4)
 
 ## 5. Leads, storage and abuse protection
 
-- [ ] L1 B: Email asked for only after results are shown (Day 4)
-- [ ] L2 B: Optional company name, role and monthly LLM spend band (Day 4)
-- [ ] L3 A: Stored in a real backend. Supabase planned, project not created (Day 4)
-- [ ] L4 A: Transactional email with a link to the report, sent for real (Day 4)
-- [ ] L5 B: Per-IP rate limit on the lead form (Day 4)
+- [x] L1 B: Email asked for only after results are shown (Day 4). Evidence: "asks for an email only once the results are shown" in `e2e/report.spec.ts`
+- [x] L2 B: Optional company name, role and monthly LLM spend band (Day 4). Evidence: `keep-report.tsx`; "takes the optional fields as optional" in `service.test.ts`
+- [ ] L3 A: Stored in a real backend (Day 4). Code and tables built: `supabase-store.ts` and `supabase/migrations`. Waiting on the author to create the Supabase project and set its keys
+- [ ] L4 A: Transactional email with a link to the report, sent for real (Day 4). Built and tested with a stub: `email.ts`. Waiting on a Resend account and a verified sending domain
+- [ ] L5 B: Per-IP rate limit on the lead form (Day 4). Built and tested: 3 a minute and 10 a day in `rate-limit.ts`. Same per-instance gap as L6
 - [ ] L6 B: Per-IP rate limit on the LLM endpoint (Day 3). Built and tested in `guard.ts`, 3 a minute and 20 a day. Holds per server instance until the shared store exists (Day 4)
-- [ ] L7 B: Maximum input length on both (Days 3 and 4). Intake done: 2,000 characters, checked in the browser and on the server. Lead form on Day 4
+- [x] L7 B: Maximum input length on both (Days 3 and 4). Evidence: intake 2,000 characters; lead fields 254, 100 and 60 characters and a 4 KB body, each checked in the browser and on the server ("refuses a long company" in `service.test.ts`)
 - [ ] L8 B: A visitor cannot run up more than $5 a day on the LLM key (Day 3). Worst-case reservation built and tested in `guard.ts`. Same per-instance gap as L6, and the key should also get a Console spend limit
 - [x] L9 B: Abuse choices documented, including what happens when the cap is hit (Day 3). Evidence: "Abuse protection" in `ARCHITECTURE.md`
 
 ## 6. Shareable result URL
 
-- [ ] S1 B: Unique public URL per report (Day 4)
-- [ ] S2 B: Email and company name stripped from the public version, with a test (Day 4)
-- [ ] S3 B: Models, volumes and savings shown (Day 4)
-- [ ] S4 B: Dynamic Open Graph image with the savings figure (Day 4)
-- [ ] S5 B: X card tags (Day 4)
-- [ ] S6 B: Designed as a growth loop: a reader of a shared report can start their own (Day 4)
+- [ ] S1 B: Unique public URL per report (Day 4). Built: `/r/<id>` with a random 12-character id, tested in the browser against the memory store. Unticked until reports live in a real store (L3)
+- [x] S2 B: Email and company name stripped from the public version, with a test (Day 4). Evidence: leads are a separate table the page never reads; "keeps email and company out of the public report" in `service.test.ts` and the page HTML check in `e2e/report.spec.ts`
+- [x] S3 B: Models, volumes and savings shown (Day 4). Evidence: the shared page renders the same report as the estimate page
+- [x] S4 B: Dynamic Open Graph image with the savings figure (Day 4). Evidence: `src/app/r/[id]/opengraph-image.tsx`; the browser test fetches it as a PNG
+- [x] S5 B: X card tags (Day 4). Evidence: `summary_large_image` and a `twitter-image` route, checked in the browser test
+- [x] S6 B: Designed as a growth loop: a reader of a shared report can start their own (Day 4). Evidence: "What would your bill be?" panel; the browser test follows it to `/estimate`
 
 ## Constraints
 
