@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { IntakeGuard, MemoryGuardStore, type GuardLimits } from "./guard";
+import { MemoryLimitStore } from "@/lib/limits/memory";
+import { IntakeGuard, type GuardLimits } from "./guard";
 
 const limits: GuardLimits = {
   maxDescriptionLength: 100,
@@ -10,7 +11,7 @@ const limits: GuardLimits = {
 
 function setup(start = Date.UTC(2026, 11, 17, 12)) {
   let now = start;
-  const guard = new IntakeGuard(limits, new MemoryGuardStore(), () => now);
+  const guard = new IntakeGuard(limits, new MemoryLimitStore(), () => now);
   return {
     guard,
     advance: (ms: number) => {

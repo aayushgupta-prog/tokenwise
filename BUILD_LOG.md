@@ -72,17 +72,23 @@ Facts recorded during the build:
 
 **Hours worked:** _to be filled in by the author_
 
-**Shipped today:** Saving and sharing. Under the results, a share link and one email form, worded by the saving: a call request with Meterline above $1,000 a month, a price-drop signup under $50, and the report by email in between. The server recomputes every saved report from its lines, keeps email, company and role in a separate leads table, and limits saves and leads per address. Each report has a public page at `/r/<id>` with a generated share image, X card tags and a link to start an estimate of one's own. The Supabase tables and the Resend sender are written; until their accounts exist, reports live in memory and the page says no email is sent. The same day also brought the landing page's scroll motion and Three.js hero (see `docs/DESIGN.md`). 29 new unit tests and 10 new browser tests.
+**Shipped today:** Saving and sharing. Under the results, a share link and one email form, worded by the saving: a call request with Meterline above $1,000 a month, a price-drop signup under $50, and the report by email in between. The server recomputes every saved report from its lines, keeps email, company and role in a separate leads table, and limits saves and leads per address. Each report has a public page at `/r/<id>` with a generated share image, X card tags and a link to start an estimate of one's own. The Supabase tables and the Resend sender are written. Supabase was connected later the same day (below). Resend is not configured, because the project has no sending domain, so the page says no email is sent. The same day also brought the landing page's scroll motion and Three.js hero (see `docs/DESIGN.md`). 29 new unit tests and 10 new browser tests with the feature; at the end of the day, after the rate-limit work below, 447 unit tests and 34 browser tests in all.
 
 **Learned:** _to be written by the author_
 
 **Stuck on:** _to be written by the author_
 
-**Tomorrow:** Create the Supabase project and Resend account, then send a real email and move the intake and lead limits to the shared store.
+**Tomorrow:** _to be written by the author_. Still open from Day 4: email, which waits on a sending domain, and the settlement gap noted below.
 
 Facts recorded during the build:
 
 - Next.js loads a module once for API routes and again for pages, so an in-memory store kept at module level was empty on the public page. It is now kept once per process.
 - Without `SITE_URL`, a hard-coded fallback address sent share-image links to the wrong port. The layout now sets `metadataBase` only when `SITE_URL` is set and otherwise leaves it to Next.js, which uses the server's port locally and the project address on Vercel.
 - The share image renderer needs `display: flex` on any element with more than one child and treats a React fragment as a row, so text is passed as single strings and the bars sit in an explicit column.
-- Not done on Day 4: the Supabase project, a real email, and the shared store for rate limits. Price-drop alerts are collected but nothing sends them yet.
+- Not done on Day 4: a real email. Price-drop alerts are collected but nothing sends them yet.
+- Supabase was connected on 2026-12-18. A real report save and a real lead were written and read back; the public page showed none of the lead's details.
+- An audit found every rate limit and the $5 daily LLM cap counted in each server process's memory: a restart reset them, and each extra instance got its own allowance. They now live in Supabase (`20261219000000_durable_limits.sql`), each check one atomic database function, refusing requests when the database cannot be reached. The database also refuses any day over $5, whatever the server asks for.
+- PGlite, Postgres compiled to WebAssembly, runs the real migrations in the unit tests. It serves one connection, so the race was also checked live: 20 simultaneous requests against Supabase on a 3-a-minute limit let exactly 3 through.
+- A live test of the spend cap against Supabase, on test dates in 2000 with a stubbed model and no paid call, passed 10 of 10 checks: simultaneous reservations stopped exactly at $4.50, a $100 request stopped at $5.00, and failed calls and a failed settlement kept their full reservation. Every test row was deleted and today's spend was unchanged.
+- That test also showed a gap: settling does not check the cap, so a call that cost more than its reservation would lift the day above it. The reservation is built as an upper bound, so this needs an estimate that undercounts. Not fixed on Day 4.
+- A new browser test used up the 3-a-minute lead limit that the other tests share, because every test comes from the same local address. It now uses an address of its own; the limit itself was working.

@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { emptyLine, type DraftLine } from "@/lib/workload/draft";
 import type { EmailSender } from "./email";
 import { MemoryReportStore } from "./memory-store";
-import { RateLimiter } from "./rate-limit";
+import { MemoryLimitStore } from "@/lib/limits/memory";
+import { RateLimiter } from "@/lib/limits/rate-limiter";
+import type { LimitStore } from "@/lib/limits/types";
 import { createReportService, isReportId } from "./service";
 
 const ORIGIN = "https://tokenwise.example";
@@ -27,15 +29,20 @@ function service(
   options: {
     sendEmail?: EmailSender | null;
     store?: MemoryReportStore | null;
+    limits?: LimitStore;
   } = {},
 ) {
+  const limits = options.limits ?? new MemoryLimitStore();
   const store =
     options.store === undefined ? new MemoryReportStore() : options.store;
   const reports = createReportService({
     store,
     sendEmail: options.sendEmail ?? null,
-    saveLimiter: new RateLimiter({ perMinute: 10, perDay: 100 }),
-    leadLimiter: new RateLimiter({ perMinute: 3, perDay: 10 }),
+    saveLimiter: new RateLimiter(limits, "save", {
+      perMinute: 10,
+      perDay: 100,
+    }),
+    leadLimiter: new RateLimiter(limits, "lead", { perMinute: 3, perDay: 10 }),
     now: () => new Date("2026-12-18T10:00:00Z"),
   });
   return { reports, store };
@@ -227,5 +234,36 @@ describe("reading a report", () => {
     const { reports } = service();
     expect(await reports.get("../../etc")).toBeNull();
     expect(await reports.get("AAAAAAAAAAAA")).toBeNull();
+  });
+});
+
+describe("when the rate-limit store cannot be reached", () => {
+  const broken: LimitStore = {
+    take: () =>
+      Promise.reject(
+        new Error("Supabase answered 503 for rpc/take_rate_limit"),
+      ),
+    reserveSpend: () => Promise.reject(new Error("down")),
+    settleSpend: () => Promise.reject(new Error("down")),
+    spent: () => Promise.reject(new Error("down")),
+  };
+
+  it("refuses a save rather than skipping the limit, and stores nothing", async () => {
+    const { reports, store } = service({ limits: broken });
+    if (!store) throw new Error("store expected");
+    const saved = vi.spyOn(store, "saveReport");
+    expect(
+      await reports.save("1.1.1.1", { lines: [line()] }, "https://x.example"),
+    ).toEqual({ ok: false, reason: "failed" });
+    expect(saved).not.toHaveBeenCalled();
+  });
+
+  it("refuses a lead rather than skipping the limit", async () => {
+    const { reports, store } = service({ limits: broken });
+    expect(store).not.toBeNull();
+    expect(
+      await reports.lead("1.1.1.1", lead("AAAAAAAAAAAA"), "https://x.example"),
+    ).toEqual({ ok: false, reason: "failed" });
+    expect(store?.leads).toHaveLength(0);
   });
 });

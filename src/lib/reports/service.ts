@@ -12,7 +12,8 @@ import {
   MAX_EMAIL_LENGTH,
   MAX_ROLE_LENGTH,
 } from "./limits";
-import type { RateLimiter } from "./rate-limit";
+import type { RateLimiter } from "@/lib/limits/rate-limiter";
+import type { RateDecision } from "@/lib/limits/types";
 import {
   LEAD_INTENTS,
   SPEND_BANDS,
@@ -107,7 +108,8 @@ export function createReportService({
       origin: string,
     ): Promise<SaveResponse> {
       if (!store) return { ok: false, reason: "off" };
-      const allowed = saveLimiter.check(address);
+      const allowed = await checkLimit(saveLimiter, address, "Report");
+      if (allowed === null) return { ok: false, reason: "failed" };
       if (!allowed.ok)
         return {
           ok: false,
@@ -147,7 +149,8 @@ export function createReportService({
       origin: string,
     ): Promise<LeadResponse> {
       if (!store) return { ok: false, reason: "off" };
-      const allowed = leadLimiter.check(address);
+      const allowed = await checkLimit(leadLimiter, address, "Lead");
+      if (allowed === null) return { ok: false, reason: "failed" };
       if (!allowed.ok)
         return {
           ok: false,
@@ -190,6 +193,25 @@ export function createReportService({
 }
 
 export type ReportService = ReturnType<typeof createReportService>;
+
+/**
+ * The limiter's answer, or null when the store could not be reached. Callers
+ * then refuse the request: a limit that cannot be checked is not lifted.
+ */
+async function checkLimit(
+  limiter: RateLimiter,
+  address: string,
+  what: string,
+): Promise<RateDecision | null> {
+  try {
+    return await limiter.check(address);
+  } catch (error) {
+    console.error(
+      `${what} refused, rate limit unavailable: ${describe(error)}`,
+    );
+    return null;
+  }
+}
 
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : "unknown error";

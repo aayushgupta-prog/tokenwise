@@ -1,7 +1,8 @@
 import "server-only";
+import { RateLimiter } from "@/lib/limits/rate-limiter";
+import { limitStore } from "@/lib/limits/server";
 import { resendSender } from "./email";
 import { MemoryReportStore } from "./memory-store";
-import { RateLimiter } from "./rate-limit";
 import { createReportService } from "./service";
 import { SupabaseReportStore } from "./supabase-store";
 import type { ReportStore } from "./types";
@@ -39,8 +40,14 @@ export const reports = createReportService({
     RESEND_API_KEY && EMAIL_FROM
       ? resendSender(RESEND_API_KEY, EMAIL_FROM)
       : null,
-  saveLimiter: new RateLimiter({ perMinute: 10, perDay: 100 }),
-  leadLimiter: new RateLimiter({ perMinute: 3, perDay: 10 }),
+  saveLimiter: new RateLimiter(limitStore, "save", {
+    perMinute: 10,
+    perDay: 100,
+  }),
+  leadLimiter: new RateLimiter(limitStore, "lead", {
+    perMinute: 3,
+    perDay: 10,
+  }),
 });
 
 /** The public address of this site, for links in emails and share tags. */

@@ -71,7 +71,14 @@ export function createIntakeHandler({
     if (!call) return { ok: false, reason: "off" };
 
     const worstCase = worstCaseCostUsd(model, description, maxOutputTokens);
-    const admission = await guard.admit(ip, description, worstCase);
+    let admission;
+    try {
+      admission = await guard.admit(ip, description, worstCase);
+    } catch (error) {
+      // The limits or the budget could not be checked, so no call is made.
+      console.error(`Intake refused, limits unavailable: ${describe(error)}`);
+      return { ok: false, reason: "unavailable" };
+    }
     if (!admission.ok) {
       const { reason, retryAfterSeconds } = admission;
       return retryAfterSeconds === undefined
@@ -82,12 +89,21 @@ export function createIntakeHandler({
     const outcome = await extractWorkload(description, call, { timeoutMs });
     // Without a usage report the call may still have been billed, so the
     // reservation stands in full.
-    await guard.settle(
-      admission.reservation,
-      outcome.usage ? costUsd(model, outcome.usage) : worstCase,
-    );
+    try {
+      await guard.settle(
+        admission.reservation,
+        outcome.usage ? costUsd(model, outcome.usage) : worstCase,
+      );
+    } catch (error) {
+      // The full worst case stays reserved, which overstates the day's spend.
+      console.error(`Intake spend not settled: ${describe(error)}`);
+    }
     return outcome.ok
       ? { ok: true, lines: outcome.lines }
       : { ok: false, reason: outcome.reason };
   };
+}
+
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : "unknown error";
 }

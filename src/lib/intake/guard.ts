@@ -1,3 +1,7 @@
+import { MemoryLimitStore } from "@/lib/limits/memory";
+import { limitKey } from "@/lib/limits/rate-limiter";
+import type { LimitStore } from "@/lib/limits/types";
+
 export interface GuardLimits {
   maxDescriptionLength: number;
   perIpPerMinute: number;
@@ -17,68 +21,6 @@ export type Admission =
   | { ok: true; reservation: Reservation }
   | { ok: false; reason: Refusal; retryAfterSeconds?: number };
 
-/**
- * Where counts and spend are kept. The memory store suits one server process.
- * A deployment with several instances needs a shared store with the same methods.
- */
-export interface GuardStore {
-  /** Records a request and returns the times of this address's requests in the last day. */
-  recordHit(ip: string, now: number): Promise<number[]>;
-  /** Adds the amount to the day's spend only if the total stays within the cap. */
-  reserve(day: string, amountUsd: number, capUsd: number): Promise<boolean>;
-  /** Replaces a reservation with what the call really cost. */
-  settle(day: string, reservedUsd: number, actualUsd: number): Promise<void>;
-  spent(day: string): Promise<number>;
-}
-
-const MINUTE = 60_000;
-const DAY = 24 * 60 * MINUTE;
-/** Addresses remembered at once, so a flood of new addresses cannot exhaust memory. */
-const MAX_TRACKED_ADDRESSES = 50_000;
-
-export class MemoryGuardStore implements GuardStore {
-  private hits = new Map<string, number[]>();
-  private spend = new Map<string, number>();
-
-  async recordHit(ip: string, now: number): Promise<number[]> {
-    const recent = (this.hits.get(ip) ?? []).filter((t) => t > now - DAY);
-    recent.push(now);
-    this.hits.delete(ip);
-    this.hits.set(ip, recent);
-    if (this.hits.size > MAX_TRACKED_ADDRESSES) {
-      const oldest = this.hits.keys().next().value;
-      if (oldest !== undefined) this.hits.delete(oldest);
-    }
-    return recent;
-  }
-
-  async reserve(
-    day: string,
-    amountUsd: number,
-    capUsd: number,
-  ): Promise<boolean> {
-    const spent = this.spend.get(day) ?? 0;
-    if (spent + amountUsd > capUsd) return false;
-    // Only today matters, so earlier days are dropped rather than kept forever.
-    this.spend = new Map([[day, spent + amountUsd]]);
-    return true;
-  }
-
-  async settle(
-    day: string,
-    reservedUsd: number,
-    actualUsd: number,
-  ): Promise<void> {
-    const spent = this.spend.get(day);
-    if (spent === undefined) return;
-    this.spend.set(day, Math.max(0, spent - reservedUsd + actualUsd));
-  }
-
-  async spent(day: string): Promise<number> {
-    return this.spend.get(day) ?? 0;
-  }
-}
-
 function utcDay(time: number): string {
   return new Date(time).toISOString().slice(0, 10);
 }
@@ -86,12 +28,14 @@ function utcDay(time: number): string {
 /**
  * Decides whether one intake request may call the LLM. Checks run cheapest
  * first, and money is reserved before the call, so requests running at the same
- * time cannot together pass the daily cap.
+ * time cannot together pass the daily cap. With the Supabase store the counts
+ * and the cap are shared by every server instance and survive restarts. If the
+ * store cannot be reached, `admit` throws and no call is made.
  */
 export class IntakeGuard {
   constructor(
     private readonly limits: GuardLimits,
-    private readonly store: GuardStore = new MemoryGuardStore(),
+    private readonly store: LimitStore = new MemoryLimitStore(),
     private readonly now: () => number = Date.now,
   ) {}
 
@@ -106,25 +50,26 @@ export class IntakeGuard {
     }
 
     const now = this.now();
-    const hits = await this.store.recordHit(ip, now);
-    const lastMinute = hits.filter((t) => t > now - MINUTE);
-    if (lastMinute.length > this.limits.perIpPerMinute) {
+    // Refused requests count too, so a client that keeps retrying stays refused.
+    const allowed = await this.store.take(
+      limitKey("intake", ip),
+      {
+        perMinute: this.limits.perIpPerMinute,
+        perDay: this.limits.perIpPerDay,
+        countRefused: true,
+      },
+      now,
+    );
+    if (!allowed.ok) {
       return {
         ok: false,
         reason: "rate-limited",
-        retryAfterSeconds: secondsUntil(lastMinute[0] + MINUTE, now),
-      };
-    }
-    if (hits.length > this.limits.perIpPerDay) {
-      return {
-        ok: false,
-        reason: "rate-limited",
-        retryAfterSeconds: secondsUntil(hits[0] + DAY, now),
+        retryAfterSeconds: allowed.retryAfterSeconds,
       };
     }
 
     const day = utcDay(now);
-    const reserved = await this.store.reserve(
+    const reserved = await this.store.reserveSpend(
       day,
       worstCaseUsd,
       this.limits.dailyBudgetUsd,
@@ -134,14 +79,14 @@ export class IntakeGuard {
   }
 
   async settle(reservation: Reservation, actualUsd: number): Promise<void> {
-    await this.store.settle(reservation.day, reservation.amountUsd, actualUsd);
+    await this.store.settleSpend(
+      reservation.day,
+      reservation.amountUsd,
+      actualUsd,
+    );
   }
 
   async spentToday(): Promise<number> {
     return this.store.spent(utcDay(this.now()));
   }
-}
-
-function secondsUntil(time: number, now: number): number {
-  return Math.max(1, Math.ceil((time - now) / 1000));
 }

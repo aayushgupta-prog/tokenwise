@@ -4,13 +4,13 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { MODELS } from "@/lib/catalogue";
 import { MAX_DESCRIPTION_LENGTH } from "@/lib/workload/draft";
 import type { ModelCall } from "./extract";
+import { limitStore } from "@/lib/limits/server";
+import { HARD_CAP_USD } from "@/lib/limits/types";
 import { IntakeGuard } from "./guard";
 import { createIntakeHandler } from "./handler";
 import { SYSTEM_PROMPT, userMessage } from "./prompt";
 import { intakeOutputSchema } from "./validate";
 
-/** The brief's limit on what visitors may spend on the key in a day. */
-const HARD_CAP_USD = 5;
 const DEFAULT_BUDGET_USD = 4.5;
 const DEFAULT_MODEL_ID = "claude-opus-5-5";
 const MAX_OUTPUT_TOKENS = 4_096;
@@ -75,16 +75,20 @@ function configuredCall(): ModelCall | null {
 }
 
 /**
- * Counts and spend are kept in this server's memory. With several server
- * instances each keeps its own, so the shared store planned for reports must
- * replace it before the cap can hold across instances.
+ * Counts and spend live in the shared limit store: Supabase when it is set up,
+ * so every server instance draws on one budget that survives restarts, and
+ * this process's memory otherwise. The database also refuses any day over
+ * $5, whatever budget is configured here.
  */
-const guard = new IntakeGuard({
-  maxDescriptionLength: MAX_DESCRIPTION_LENGTH,
-  perIpPerMinute: 3,
-  perIpPerDay: 20,
-  dailyBudgetUsd: budget(),
-});
+const guard = new IntakeGuard(
+  {
+    maxDescriptionLength: MAX_DESCRIPTION_LENGTH,
+    perIpPerMinute: 3,
+    perIpPerDay: 20,
+    dailyBudgetUsd: budget(),
+  },
+  limitStore,
+);
 
 export const handleIntake = createIntakeHandler({
   guard,

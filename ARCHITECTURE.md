@@ -1,6 +1,6 @@
 # Architecture
 
-Status: the catalogue and cost engine (Day 2), the workload form with plain-English intake (Day 3), and saving, sharing and leads (Day 4) are built. Saving runs on Supabase and email on Resend once their accounts exist; until then the code runs against an in-memory store and sends no email. This file is updated as parts land.
+Status: the catalogue and cost engine (Day 2), the workload form with plain-English intake (Day 3), and saving, sharing and leads (Day 4) are built. Saving, leads, rate limits and the LLM spend cap run on Supabase; a real save and a real lead were checked against the project on 2026-12-18. Email is written for Resend but not configured, because the project has no sending domain, so the site sends none and says so. This file is updated as parts land.
 
 ## System
 
@@ -10,6 +10,7 @@ flowchart LR
   landing --> form[Workload form<br/>saved in the browser]
   form -- description --> intake[Intake route<br/>/api/intake]
   intake -- guarded call --> llm[(Claude API)]
+  intake -- limits, budget --> db
   llm -- JSON --> schema{Zod schema}
   schema -- valid --> review[Review and edit<br/>inferred fields marked]
   schema -- invalid, slow or capped --> form
@@ -18,7 +19,7 @@ flowchart LR
   catalogue[(Model catalogue<br/>prices, tiers, sources)] --> engine
   engine --> results[Results page]
   results -- lines only --> api[Report and lead routes<br/>recompute, rate-limit]
-  api --> db[(Supabase<br/>reports, leads)]
+  api --> db[(Supabase<br/>reports, leads,<br/>limits, LLM spend)]
   api --> mail[Resend email]
   db -- reports table only --> share[Public report /r/id<br/>share image, X card]
   share -- start your own --> form
@@ -118,6 +119,8 @@ The LLM is called in one place, `src/lib/intake/server.ts`, once per press of "F
   while reservations and real spend together stay under the daily budget, so requests arriving at the
   same moment cannot overshoot it. When the call ends, the reservation becomes the real cost from the
   usage report. If no usage comes back, after a timeout for example, the full reservation stays spent.
+  The reservation is one atomic statement in Supabase (`reserve_llm_spend`), so every server instance
+  draws on the same budget and a restart does not reset it.
 - **Budget.** $4.50 a UTC day by default, set by `INTAKE_DAILY_BUDGET_USD`, and never above $5 whatever
   it is set to. On Claude Opus 5.5 the worst case is about $0.12 a call, so at least 36 calls fit in a
   day, and more in practice because most calls cost far less than the worst case.
@@ -137,11 +140,42 @@ The visitor's address is the first entry of `x-forwarded-for`, which the hosting
 host passes on a forged value, a visitor could dodge the per-address limits, but not the budget,
 which everyone shares.
 
-**Known gap.** Counts and spend are kept in the server's memory. That is exact on one server, but a
-host that runs several instances gives each its own count and its own budget. Until the shared store
-planned for reports (Supabase) holds them, the cap is only guaranteed with one instance. As a backstop
-independent of this code, the API key should also have a monthly spend limit set in the Anthropic
-Console.
+### Where limits and spend are counted
+
+Every per-address limit and the day's LLM spend live in Supabase, in two tables made by
+`supabase/migrations/20261219000000_durable_limits.sql`. Each check is one database function, so it
+is shared by every server instance, survives restarts and deploys, and cannot race:
+
+| Function            | What it does                                                         | Why concurrent requests cannot pass it                                  |
+| ------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `take_rate_limit`   | Counts the key's requests over the last minute and day, then records | A transaction lock on the key makes requests for one key take turns     |
+| `reserve_llm_spend` | Adds a call's worst case to the day only if it stays within the cap  | One `insert … on conflict do update … where`, which locks the day's row |
+| `settle_llm_spend`  | Swaps the reservation for the real cost                              | One `update` statement                                                  |
+
+- **Keys.** A route and a SHA-256 hash of the address (`lead:…`, `save:…`, `intake:…`). Raw
+  addresses are never stored. Rows older than a day are deleted as new requests arrive.
+- **The $5 ceiling is in the database too.** `reserve_llm_spend` caps at the lower of the server's
+  budget and $5, so a wrong setting cannot raise it.
+- **Access.** Row-level security is on with no policies, the browser keys have no table rights, and
+  only `service_role` may run the functions (Postgres lets everyone run new functions unless revoked).
+- **When Supabase cannot be reached** the request is refused, not let through: saves and leads answer
+  502 `failed`, and the intake answers `unavailable` without calling the model. If only settling
+  fails after a call, the worst case stays counted.
+- **Without Supabase,** and with `REPORT_STORE=memory` for local runs and browser tests, the same
+  checks run in the server's memory. That is exact on one process but resets on restart, and each
+  instance would get its own allowance, so deployments set the Supabase keys.
+
+Limits that remain:
+
+- The per-address limits trust the first `x-forwarded-for` entry. Vercel sets it; a host that passes
+  on a forged value lets a visitor dodge the per-address limits, though not the shared budget.
+- Settling does not check the cap. If a call ever cost more than its reservation, the day's total
+  would end above the cap; a live test showed it (TESTS.md). The reservation is built to be the
+  most a call can cost, so this needs an estimate that undercounts.
+- The worst-case estimate assumes the request as it is built today: no prompt caching (cache writes
+  bill at 1.25 times input) and no fallback model. Changing either means changing the estimate.
+- The budget counts this site's calls only. As a backstop, the API key should also have a monthly
+  spend limit in the Anthropic Console; that setting is outside this code and has not been checked.
 
 ### Saving and leads
 
@@ -156,8 +190,8 @@ Console.
 | No email service set up   | No Resend settings            | The form promises no email and says none was sent       |
 
 Both tables have row-level security on and no policies, so the browser-facing keys can read
-nothing. Only the server's secret key reaches them. These limits share the known gap below: they are
-counted in server memory, per instance.
+nothing. Only the server's secret key reaches them. The save and lead limits are counted in Supabase,
+as described above; unlike the intake, refused saves and leads do not count against the limit.
 
 ## At 10,000 reports a day
 
@@ -177,7 +211,8 @@ src/lib/catalogue/       models, prices and quality tiers
 src/lib/engine/          cost engine and its assumptions
 src/lib/workload/        form state, validation and saved drafts
 src/lib/intake/          intake prompt, output checks, abuse guard, server call
-src/lib/reports/         saving, leads, email, rate limits; Supabase and memory stores
+src/lib/reports/         saving, leads, email; Supabase and memory stores
+src/lib/limits/          rate limits and the LLM spend cap; Supabase and memory stores
 src/lib/server/          request helpers shared by the API routes
 src/components/results/  the report, the share link and the email form
 supabase/migrations/     the database tables and their access rules
