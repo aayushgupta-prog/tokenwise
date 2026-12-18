@@ -28,6 +28,11 @@ let loaded: Motion | null = null;
 export function loadMotion(): Promise<Motion> {
   motion ??= Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
     ([{ gsap }, { ScrollTrigger }]) => {
+      // GSAP only loads when motion is allowed, and then Lenis does the
+      // smoothing. ScrollTrigger remembers a smooth scroll-behavior it sees
+      // and writes it back inline after every refresh, which would smooth
+      // every Lenis frame a second time, so switch the CSS one off first.
+      document.documentElement.style.scrollBehavior = "auto";
       gsap.registerPlugin(ScrollTrigger);
       loaded = { gsap, ScrollTrigger };
       return loaded;

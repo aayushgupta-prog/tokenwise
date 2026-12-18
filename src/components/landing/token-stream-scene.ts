@@ -263,6 +263,9 @@ export function createTokenStream(
       ringGeometry.dispose();
       ringMaterial.dispose();
       renderer.dispose();
+      // Hand the context back now rather than at garbage collection, so
+      // repeated visits never pile up live WebGL contexts.
+      renderer.forceContextLoss();
     },
   };
 }
