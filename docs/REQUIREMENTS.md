@@ -20,7 +20,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 | 6   | Landing page                 | Complete | `src/app/page.tsx`. It describes unbuilt features, see the last section       |
 | 7   | Responsive shared components | Complete | `src/components/ui`, `src/components/site`. No component tests                |
 | 8   | Initial `ARCHITECTURE.md`    | Complete | All five required topics drafted                                              |
-| 9   | Initial `BUILD_LOG.md`       | Partial  | Hours recorded. The author still has to write "Learned" and "Stuck on"        |
+| 9   | Initial `BUILD_LOG.md`       | Complete | Day 1 entry complete; the author confirmed the hours on 2026-12-20            |
 | 10  | GitHub repo                  | Complete | https://github.com/aayushgupta-prog/tokenwise, public since 2026-12-19        |
 | 11  | Meaningful first commit      | Complete | `f9b84ea`                                                                     |
 
@@ -122,7 +122,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ## Submission
 
-- [ ] D1 A: Public GitHub repo containing every required file. The repo is public. Some files still wait for the author's own writing
+- [ ] D1 A: Public GitHub repo containing every required file. The repo is public and every file is there. The README still needs the demo video link, and `CUSTOMER_CONVERSATIONS.md` has no interviews
 - [x] D2 A: Live URL that anyone can open (Day 6). Evidence: https://tokenwise-iota.vercel.app, opened in a clean browser on 2026-12-19
 - [ ] D3 A: Google Form submitted before the deadline (Day 6)
 
@@ -147,17 +147,17 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ### `BUILD_LOG.md` (daily)
 
-- [ ] F12 A: One entry for each of the 6 days in the exact format, with real hours. A day off gets an entry with 0 hours and a reason. All six entries exist; hours, "Learned" and "Stuck on" wait for the author
-- [x] F13 B: Entries match the git history. Evidence: compared with `git log` on 2026-12-20
+- [x] F12 A: One entry for each of the 6 days in the exact format, with real hours. A day off gets an entry with 0 hours and a reason. Evidence: six entries in `BUILD_LOG.md`; the hours are the author's own approximate figures
+- [x] F13 B: Entries match the git history. Evidence: the shipped work was compared with `git log` on 2026-12-20, and the author confirmed the hours
 - [x] F14 B: Assumptions recorded as they are made. Evidence: "Assumptions made today" in `BUILD_LOG.md`, and "Assumptions" in `ARCHITECTURE.md`
 
 ### `RETRO.md` (Day 6, 150 to 400 words per answer)
 
-- [ ] F15 A: Hardest bug: what was suspected, tried and worked. `RETRO.md` has only the questions
-- [ ] F16 A: A decision reversed, and what changed. `RETRO.md` has only the questions
-- [ ] F17 A: How the intake prompt evolved, with one input that broke an early version and the fix. `RETRO.md` has only the questions
-- [ ] F18 A: AI coding tools: which, for what, what was not trusted, and one mistake caught. `RETRO.md` has only the questions
-- [ ] F19 A: Self-rating 1 to 10 on discipline, code quality, design sense, problem-solving and product thinking, one sentence each. `RETRO.md` has only the questions
+- [x] F15 A: Hardest bug: what was suspected, tried and worked. Evidence: answer 1 in `RETRO.md`
+- [x] F16 A: A decision reversed, and what changed. Evidence: answer 2 in `RETRO.md`
+- [x] F17 A: How the intake prompt evolved, with one input that broke an early version and the fix. Evidence: answer 3 in `RETRO.md`
+- [x] F18 A: AI coding tools: which, for what, what was not trusted, and one mistake caught. Evidence: answer 4 in `RETRO.md`
+- [x] F19 A: Self-rating 1 to 10 on discipline, code quality, design sense, problem-solving and product thinking, one sentence each. Evidence: answer 5 in `RETRO.md`
 
 ### `TESTS.md` (Day 5)
 
