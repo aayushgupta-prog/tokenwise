@@ -7,8 +7,12 @@ for Meterline, a fictional company, as a take-home assignment.
 - **Live site:** https://tokenwise-iota.vercel.app
 - **Demo video:** _not recorded yet_
 
-**Still open:** email is written for
-Resend but has no sending domain, so the site sends none and says so.
+**Not done:**
+
+- **Customer interviews.** The three required conversations did not happen.
+  [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) says what was done instead.
+- **Email.** Sending is written for Resend and tested with a stub, but there is no sending domain, so
+  the site sends none and says so.
 
 ## Screenshots
 

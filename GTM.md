@@ -1,7 +1,8 @@
 # Go to market
 
-Every number here is a plan or an assumption, not a result. Customer conversations have not tested
-them yet. The costs and conversion rates behind them are in [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md).
+Every number here is a plan or an assumption, not a result. No customer interview has tested them, and
+one written reply is all the feedback so far ([CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md)).
+The costs and conversion rates behind them are in [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md).
 
 ## Who it is for
 
@@ -19,14 +20,19 @@ nobody owns the problem. They search for "reduce OpenAI API costs", "gpt-4o chea
 "prompt caching worth it" or "LLM cost calculator". Those searches lead to price tables. None of them
 says what to change first for this workload.
 
+## Why not LiteLLM or a tracing tool
+
+The one person who replied to our outreach asked this. A gateway such as LiteLLM routes calls, and a
+tracing tool such as Phoenix shows them. Both have to be connected to your code first. Tokenwise needs
+only a sentence, so it comes **before** them: it shows whether the saving is worth the work.
+
 ## Where they spend time
 
 - **Forums:** Hacker News, r/LLMDevs and the OpenAI Developer Community, in threads about bills,
   caching and rate limits.
 - **Chat:** the Latent Space Discord and the MLOps Community Slack.
 - **Newsletters:** Latent Space, TLDR AI and The Pragmatic Engineer.
-- **X:** a private list of engineers who post their own token bills or caching results. We build it by
-  hand from public posts.
+- **X:** a private list of engineers who post their own token bills or caching results.
 
 ## The first 100 users in 30 days, with no paid budget
 
@@ -39,12 +45,8 @@ A user is someone who completes a report. The plan takes 74 hours of work.
 | Communities          | Answer 20 existing cost questions in full, in the thread. Link a report only when it is the answer                                                 |    12 |
 | Meterline's own data | Send prefilled reports, as described below                                                                                                         |     8 |
 
-**Week 1** is outreach only, because ten conversations will show which step confuses people before a
-crowd sees it. **Week 2** is Show HN. **Week 3** is Product Hunt. **Week 4** goes to whichever channel
-produced the most reports with over $1,000 a month to save.
-
-Every shared report ends with a link to start one's own. We expect that to add a few users, not to
-carry the plan.
+**Week 1** is outreach only, to find the step that confuses people before a crowd sees it. **Week 4** goes
+to whichever channel produced the most reports with over $1,000 a month to save.
 
 ## The channel only Meterline could use
 

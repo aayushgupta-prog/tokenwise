@@ -2,10 +2,10 @@
 
 Two suites, both run before every commit. Neither calls the paid LLM API or writes to Supabase.
 
-| Suite   | Command            | Runs on                                       | Last result (2026-12-19) |
+| Suite   | Command            | Runs on                                       | Last result (2026-12-20) |
 | ------- | ------------------ | --------------------------------------------- | ------------------------ |
-| Unit    | `npm test`         | Vitest, in Node, with Postgres in memory      | 485 passed, 25 files     |
-| Browser | `npm run test:e2e` | Playwright, a production build, desktop/phone | 36 passed                |
+| Unit    | `npm test`         | Vitest, in Node, with Postgres in memory      | 490 passed, 26 files     |
+| Browser | `npm run test:e2e` | Playwright, a production build, desktop/phone | 42 passed                |
 
 `npm run check` runs the format check, lint, type-check and the unit tests together.
 
@@ -32,14 +32,15 @@ Run one file with `npx vitest run <file>`.
 | `src/lib/limits/rate-limiter.test.ts`           | Keys never hold a raw address; counts are shared across instances and kept apart by route                                                                                                                  |
 | `src/lib/limits/supabase.test.ts`               | The calls sent to Supabase, and refusal when an answer is missing or not recognised (fetch mocked)                                                                                                         |
 | `src/lib/reports/service.test.ts`               | Saves recomputed on the server, lead validation, the hidden bot field, and **no email or company in a public report**                                                                                      |
-| `src/lib/reports/email.test.ts`                 | The email's link, figures and wording, and HTML escaping                                                                                                                                                   |
+| `src/lib/reports/email.test.ts`                 | The email's link, figures and wording, no false "close to the cheapest", and HTML escaping                                                                                                                 |
+| `src/lib/reports/headline.test.ts`              | A shared report's headline: a small but wasteful bill is never called close to the cheapest                                                                                                                |
 | `src/lib/report/explain.test.ts`                | The one-sentence reason, the trade-off text and the chart's steps                                                                                                                                          |
 | `src/lib/workload/draft.test.ts`                | Reading amounts such as 30k, form validation, restoring a saved draft, and clearing a guess mark on edit                                                                                                   |
 | `src/lib/workload/token-volume.test.ts`         | The landing page meter's token arithmetic                                                                                                                                                                  |
 | `src/lib/workload/request-wall.test.ts`         | The landing page's drawing of repeated input                                                                                                                                                               |
 | `src/lib/format/date.test.ts`                   | Dates keep their calendar day in any time zone                                                                                                                                                             |
 | `src/lib/server/secrets.test.ts`                | Secret keys are read only in `server-only` modules, and none is in the source                                                                                                                              |
-| `src/components/landing/report-example.test.ts` | The landing page's sample report adds up                                                                                                                                                                   |
+| `src/components/landing/report-example.test.ts` | The landing page's sample report adds up and follows the engine's routing rule                                                                                                                             |
 
 ### Rate limits and the spend cap
 
@@ -68,12 +69,12 @@ requests over separate connections.
 They build the site and serve it on port 3100 with `REPORT_STORE=memory` and the AI turned off, so
 they never write to Supabase or spend money. Intake answers are stubbed.
 
-| File               | What it proves                                                                               |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `landing.spec.ts`  | The landing page, its navigation, and the reduced-motion and no-WebGL fallbacks              |
-| `workload.spec.ts` | The form, the intake flow, its failures, and the full report                                 |
-| `report.spec.ts`   | Email asked only after results, the share link, the public page, the OG image                |
-| `secrets.spec.ts`  | No secret key name or key shape in any HTML or script a browser downloads, or in API answers |
+| File               | What it proves                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `landing.spec.ts`  | The landing page, its navigation, the reduced-motion and no-WebGL fallbacks, and the share image and X card              |
+| `workload.spec.ts` | The form, the intake flow, its failures, and the full report                                                             |
+| `report.spec.ts`   | Email asked only after results, the share link, the public page, the OG image, and the message for a small wasteful bill |
+| `secrets.spec.ts`  | No secret key name or key shape in any HTML or script a browser downloads, or in API answers                             |
 
 ## Checks run by hand
 
@@ -124,6 +125,13 @@ On 2026-12-19 the site at https://tokenwise-iota.vercel.app was tried by hand-ru
 - None of the 225 responses checked held a secret value, and `.env.local` is not served.
 - No sideways scroll at 320, 390 and 1440 px. Lighthouse on mobile gave 100 for performance,
   accessibility and best practices on `/`, `/estimate` and a shared report.
+
+On 2026-12-20 the whole journey was run again in Chrome, before the Day 6 fixes were deployed. All 18 checks
+passed: landing page, buttons, one live Gemini call, the fallback after a simulated AI failure, form errors,
+reload, the estimate, a share link, its preview image, the shared page at phone size, and no sideways scroll
+at 320, 390 and 768 px. It saved one report, named as a test, and no lead.
+
+The new error page was checked locally by pointing the build at a database address that does not answer.
 
 ## Not covered
 

@@ -28,8 +28,8 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 - [ ] P1 A: Final product name chosen. Naming is part of the test, and an LLM cost product called Tokenwise already exists (Day 1)
 - [x] P2 B: Free, with no login (Day 4). Evidence: no account or sign-in anywhere; the email form is optional and comes after the results
-- [ ] P3 B: A cold visitor can go from landing page to cost breakdown without help (Day 4)
-- [ ] P4 B: Good enough to launch on Product Hunt: no dead ends or placeholder features (Day 6)
+- [ ] P3 B: A cold visitor can go from landing page to cost breakdown without help (Day 4). The journey works in a scripted run, but no outside person has tried it
+- [ ] P4 B: Good enough to launch on Product Hunt: no dead ends or placeholder features (Day 6). Open: no email is sent, and price-drop alerts are only collected
 
 ## 1. Workload input
 
@@ -74,7 +74,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [x] C5 B: Routing, with the assumed split stated and justified (Day 2). Evidence: `EASY_SHARE` in `assumptions.ts`, justified in `ARCHITECTURE.md`
 - [x] C6 B: Committed capacity at a flat 20% off list price, stated as an assumption (Day 2). Evidence: `committedSaving`, kept out of the optimised bill
 - [x] C7 B: Levers are not double-counted (Day 2). Evidence: "lever interaction" tests in `optimise.test.ts`
-- [ ] C8 B: Lever order shown, with the reason for it (Days 2 and 4)
+- [x] C8 B: Lever order shown, with the reason for it (Days 2 and 4). Evidence: the chart lists the levers in order and says each starts from the bill the last one left; "Lever order" in `ARCHITECTURE.md` gives the reasons
 - [x] C9 B: Recommendations use quality tiers per task type, each backed by a public source (Day 2). Evidence: `MODEL_TIERS.md`, matched to the code by a test
 - [x] C10 B: Every price traces to an official pricing page (Day 2). Evidence: `PRICING_SOURCES.md`. A test matches each model's input and output price
 
@@ -87,7 +87,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [x] R5 B: Savings over $1,000 a month: Meterline shown prominently, call offered (Day 4). Evidence: the Meterline panel in `results-report.tsx`; the request is stored as a lead
 - [x] R6 B: Savings under $50 a month, or already efficient: says so and invents nothing (Day 4). Evidence: the `low` band panel in `results-report.tsx`, which states the exact figure
 - [x] R7 B: In that case, a "tell me when prices drop for my stack" signup (Day 4). Evidence: the low-band form stores a `price-alert` lead. Sending the alerts is not built
-- [ ] R8 B: Polished enough to screenshot and share (Day 4)
+- [x] R8 B: Polished enough to screenshot and share (Day 4). Evidence: `docs/screenshots`; the author approved the design on 2026-12-18
 
 ## 5. Leads, storage and abuse protection
 
@@ -116,9 +116,9 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 - [x] K2 B: TypeScript. Evidence: `strict` in `tsconfig.json`
 - [x] K3 B: No website builder or prebuilt dashboard template. Evidence: hand-written components in `src/components`
 - [x] K4 B: Lighthouse mobile on the **deployed** URL: performance 85+, accessibility 90+, best practices 90+ (Day 6). Evidence: Lighthouse 13.9.0 gave 100 for all three on `/`, `/estimate` and a shared report on 2026-12-19
-- [ ] K5 B: No secrets in the repo or client bundle (Days 3, 5 and 6)
+- [x] K5 B: No secrets in the repo or client bundle (Days 3, 5 and 6). Evidence: the full Git history was searched on 2026-12-20 and held no key; `secrets.test.ts` and `secrets.spec.ts`
 - [x] K6 B: LLM calls go through the server (Day 3). Evidence: `/api/intake`. A search of the built client bundle found no key, endpoint or prompt text
-- [ ] K7 B: No private dependencies or closed-source libraries (Day 6)
+- [ ] K7 B: No private dependencies or closed-source libraries (Day 6). No private packages. GSAP is free and its source is readable, but its licence is not open source
 
 ## Submission
 
@@ -132,7 +132,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 - [x] F1 B: 2 to 3 sentences on what it is and who it is for. Evidence: the opening of `README.md`
 - [x] F2 B: 3 or more screenshots. Evidence: `docs/screenshots`
-- [ ] F3 A: Demo video link
+- [ ] F3 A: Demo video link. Not recorded yet
 - [x] F4 B: Quick start: install, run locally, deploy, environment variables. Evidence: "Quick start", "Configuration" and "Deploy" in `README.md`
 - [x] F5 B: "Decisions" section with 5 trade-offs and why. Evidence: "Decisions" in `README.md`
 - [x] F6 B: Link to the deployed URL. Evidence: top of `README.md`
@@ -147,9 +147,9 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ### `BUILD_LOG.md` (daily)
 
-- [ ] F12 A: One entry for each of the 6 days in the exact format, with real hours. A day off gets an entry with 0 hours and a reason
-- [ ] F13 B: Entries match the git history
-- [ ] F14 B: Assumptions recorded as they are made
+- [ ] F12 A: One entry for each of the 6 days in the exact format, with real hours. A day off gets an entry with 0 hours and a reason. All six entries exist; hours, "Learned" and "Stuck on" wait for the author
+- [x] F13 B: Entries match the git history. Evidence: compared with `git log` on 2026-12-20
+- [x] F14 B: Assumptions recorded as they are made. Evidence: "Assumptions made today" in `BUILD_LOG.md`, and "Assumptions" in `ARCHITECTURE.md`
 
 ### `RETRO.md` (Day 6, 150 to 400 words per answer)
 
@@ -162,7 +162,7 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 ### `TESTS.md` (Day 5)
 
 - [x] F20 B: Every automated test listed: file, what it covers, how to run it. Evidence: `TESTS.md` names every file
-- [x] F21 B: 8 or more tests in total, all passing for a reviewer. Evidence: 485 unit tests and 36 browser tests, all passing on 2026-12-19
+- [x] F21 B: 8 or more tests in total, all passing for a reviewer. Evidence: 490 unit tests and 42 browser tests, all passing on 2026-12-20
 - [x] F22 B: 5 or more on the cost engine, one proving levers are not double-counted. Evidence: `src/lib/engine/*.test.ts`
 - [x] F23 B: 2 or more on validating LLM output. Evidence: 14 tests in `src/lib/intake/validate.test.ts`
 
@@ -205,10 +205,10 @@ The brief sets no daily tasks. These come from the project's own six-day plan.
 
 ### `CUSTOMER_CONVERSATIONS.md` (Day 5, 150 to 300 words each)
 
-- [ ] F43 A: Three **real** conversations of 10 to 15 minutes with people who pay for LLM APIs. `CUSTOMER_CONVERSATIONS.md` is an empty template
-- [ ] F44 A: Each gives name or initials, role, company stage and approximate monthly LLM spend. `CUSTOMER_CONVERSATIONS.md` is an empty template
-- [ ] F45 A: Each has 3 or more direct quotes. `CUSTOMER_CONVERSATIONS.md` is an empty template
-- [ ] F46 A: Each gives the most surprising thing said and what it changed in the product. `CUSTOMER_CONVERSATIONS.md` is an empty template
+- [ ] F43 A: Three **real** conversations of 10 to 15 minutes with people who pay for LLM APIs. Not done. `CUSTOMER_CONVERSATIONS.md` says so and records the outreach instead
+- [ ] F44 A: Each gives name or initials, role, company stage and approximate monthly LLM spend. Not done. `CUSTOMER_CONVERSATIONS.md` says so and records the outreach instead
+- [ ] F45 A: Each has 3 or more direct quotes. Not done. `CUSTOMER_CONVERSATIONS.md` says so and records the outreach instead
+- [ ] F46 A: Each gives the most surprising thing said and what it changed in the product. Not done. `CUSTOMER_CONVERSATIONS.md` says so and records the outreach instead
 
 ### `LANDING_COPY.md` (Day 6)
 
@@ -245,8 +245,8 @@ The page describes the finished product. Each claim must be true before deployme
 - [x] V1 B: Every price is linked to its source. Evidence: the landing page links each provider's official price page and claims no more than that. `PRICING_SOURCES.md` has the page and date for every price
 - [x] V2 B: Inferred fields are marked and editable before pricing. Evidence: the "marks guessed values" browser test
 - [x] V3 B: The manual form works when the AI does not. Evidence: the fallback browser tests
-- [ ] V4 B: Meterline's discount is kept out of the headline savings
-- [ ] V5 B: Nothing is stored until a report is saved; the public link hides email and company name
-- [ ] V6 B: Provider keys and prompts are never requested (revisit if B1 ships)
-- [ ] V7 B: The report preview is replaced by, or checked against, real engine output
-- [ ] V8 B: The main button leads to the full cost report, not only the token meter. It now opens `/estimate`, which shows headline figures. The full report is Day 4
+- [x] V4 B: Meterline's discount is kept out of the headline savings. Evidence: `committedSaving` is separate, and the report says it is "kept out of every figure above"
+- [x] V5 B: Nothing the visitor enters is stored until a report is saved; the public link hides email and company name. Evidence: the intake route stores only a hashed address and the call's cost; `service.test.ts`
+- [x] V6 B: Provider keys and prompts are never requested (revisit if B1 ships). Evidence: no such field in `line-editor.tsx`; B1 was not built
+- [x] V7 B: The report preview is replaced by, or checked against, real engine output. Evidence: it uses labelled made-up figures, and `report-example.test.ts` checks its totals and the engine's routing rule
+- [x] V8 B: The main button leads to the full cost report, not only the token meter. Evidence: it opens `/estimate`, which shows the full report; run on the live site on 2026-12-20

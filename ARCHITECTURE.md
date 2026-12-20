@@ -1,6 +1,8 @@
 # Architecture
 
-Status: the catalogue and cost engine (Day 2), the workload form with plain-English intake (Day 3), and saving, sharing and leads (Day 4) are built. Saving, leads, rate limits and the LLM spend cap run on Supabase; a real save and a real lead were checked against the project on 2026-12-18. Email is written for Resend but not configured, because the project has no sending domain, so the site sends none and says so. This file is updated as parts land.
+Status on 2026-12-20: everything below is built and live at https://tokenwise-iota.vercel.app, except
+email. Email is written for Resend but not configured, because the project has no sending domain, so the
+site sends none and says so.
 
 ## System
 
@@ -105,6 +107,9 @@ When a user must stay on a frontier model, routing is offered as an option but l
   tests. Playwright checks what only a browser can: the form surviving a reload, and each fallback.
   It runs the installed Chrome against a production build, with the AI off and its replies stubbed.
 
+- **GSAP, Lenis and Three.js.** Motion and the landing page's 3D scene. GSAP is free to use and its source
+  can be read, but its "Standard 'no charge' license" is not an open-source licence. The others are MIT.
+
 Version notes: TypeScript is pinned to 6.0 and ESLint to 9.39. `eslint-config-next` 16.5 does not
 support TypeScript 7, and several of its plugins do not yet accept ESLint 10.
 
@@ -162,7 +167,8 @@ is shared by every server instance, survives restarts and deploys, and cannot ra
 | `settle_llm_spend`  | Swaps the reservation for the real cost                              | One `update` statement                                                  |
 
 - **Keys.** A route and a SHA-256 hash of the address (`lead:…`, `save:…`, `intake:…`). Raw
-  addresses are never stored. Rows older than a day are deleted as new requests arrive.
+  addresses are never stored. The hash has no secret added, so someone who could read the table could
+  still test a guessed address against it. Rows older than a day are deleted as new requests arrive.
 - **The $5 ceiling is in the database too.** `reserve_llm_spend` caps at the lower of the server's
   budget and $5, so a wrong setting cannot raise it.
 - **Access.** Row-level security is on with no policies, the browser keys have no table rights, and
@@ -198,6 +204,7 @@ Limits that remain:
 | Hidden form field filled  | Any value                     | 400, nothing stored. People never see the field         |
 | No store set up           | No Supabase settings          | The share link and email form are not shown             |
 | No email service set up   | No Resend settings            | The form promises no email and says none was sent       |
+| Supabase fails on a read  | A shared report is opened     | A page that says the report is not lost, with a retry   |
 
 Both tables have row-level security on and no policies, so the browser-facing keys can read
 nothing. Only the server's secret key reaches them. The save and lead limits are counted in Supabase,

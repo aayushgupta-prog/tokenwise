@@ -6,9 +6,9 @@
 
 **Shipped today:** Requirements checklist, architecture draft, design tokens, shared components, and a responsive landing page with a working token meter. Rebuilt the page the same evening with a dark identity, a wall of requests that shows repetition, and a report preview with made-up, labelled figures. 19 unit tests cover the token arithmetic, the wall layout and the preview totals.
 
-**Learned:** _to be written by the author_
+**Learned:** _see “Founder input required”_
 
-**Stuck on:** _to be written by the author_
+**Stuck on:** _see “Founder input required”_
 
 **Tomorrow:** Model catalogue with sourced prices, quality tiers per task, and the cost engine with a test that proves levers are not counted twice.
 
@@ -26,13 +26,13 @@ Facts recorded during the build:
 
 ## Day 2 — 2026-12-16
 
-**Hours worked:** _to be filled in by the author_
+**Hours worked:** _see “Founder input required”_
 
 **Shipped today:** A catalogue of 32 models from seven providers, with prices read from official pages. Quality tiers for six task types, each from one public benchmark. The cost engine, covering downgrade, routing, caching, batch and committed capacity. Tests prove that savings are counted once and that the documents match the code.
 
-**Learned:** _to be written by the author_
+**Learned:** _see “Founder input required”_
 
-**Stuck on:** _to be written by the author_
+**Stuck on:** _see “Founder input required”_
 
 **Tomorrow:** The workload form, saved across reloads, and the plain-English intake with validation, limits and a manual fallback.
 
@@ -47,13 +47,13 @@ Facts recorded during the build:
 
 ## Day 3 — 2026-12-17
 
-**Hours worked:** _to be filled in by the author_
+**Hours worked:** _see “Founder input required”_
 
 **Shipped today:** The `/estimate` page: a workload form with any number of lines, saved in the browser and restored after a reload. A plain-English box that asks Claude to fill in the form, checks the answer with Zod, and marks every value it guessed. Every failure, including the AI being off, falls back to the manual form with a message. The intake route has a length limit, per-address limits and a daily budget that reserves each call's worst-case cost first. 38 unit tests cover the intake and 12 browser tests cover the form on desktop and phone.
 
-**Learned:** _to be written by the author_
+**Learned:** _see “Founder input required”_
 
-**Stuck on:** _to be written by the author_
+**Stuck on:** _see “Founder input required”_
 
 **Tomorrow:** The full results page, the lead form with Supabase and Resend, the shared public report with its preview image, and moving the intake limits to the shared store.
 
@@ -70,15 +70,15 @@ Facts recorded during the build:
 
 ## Day 4 — 2026-12-18
 
-**Hours worked:** _to be filled in by the author_
+**Hours worked:** _see “Founder input required”_
 
 **Shipped today:** Saving and sharing. Under the results, a share link and one email form, worded by the saving: a call request with Meterline above $1,000 a month, a price-drop signup under $50, and the report by email in between. The server recomputes every saved report from its lines, keeps email, company and role in a separate leads table, and limits saves and leads per address. Each report has a public page at `/r/<id>` with a generated share image, X card tags and a link to start an estimate of one's own. The Supabase tables and the Resend sender are written. Supabase was connected later the same day (below). Resend is not configured, because the project has no sending domain, so the page says no email is sent. The same day also brought the landing page's scroll motion and Three.js hero (see `docs/DESIGN.md`). 29 new unit tests and 10 new browser tests with the feature; at the end of the day, after the rate-limit work below, 447 unit tests and 34 browser tests in all.
 
-**Learned:** _to be written by the author_
+**Learned:** _see “Founder input required”_
 
-**Stuck on:** _to be written by the author_
+**Stuck on:** _see “Founder input required”_
 
-**Tomorrow:** _to be written by the author_. Still open from Day 4: email, which waits on a sending domain, and the settlement gap noted below.
+**Tomorrow:** From the plan committed on Day 1: TESTS.md, the CI workflow, GTM, unit economics and the customer conversations. Still open from Day 4: email, which waits on a sending domain, and the settlement gap noted below.
 
 Facts recorded during the build:
 
@@ -95,15 +95,15 @@ Facts recorded during the build:
 
 ## Day 5 — 2026-12-19
 
-**Hours worked:** _to be filled in by the author_
+**Hours worked:** _see “Founder input required”_
 
 **Shipped today:** An audit of the whole submission against the brief, then the fixes it called for. A CI workflow for lint, types, tests and build. A daily LLM budget that always stops $0.50 short of $5, with a log entry if a call ever costs more than it reserved. New agentic scores, because the benchmark changed version. First drafts of GTM, unit economics, landing copy and metrics. Screenshots, a Decisions section and deploy steps in the README. Every test file listed by name in TESTS.md.
 
-**Learned:** _to be written by the author_
+**Learned:** _see “Founder input required”_
 
-**Stuck on:** _to be written by the author_
+**Stuck on:** _see “Founder input required”_
 
-**Tomorrow:** _to be written by the author_
+**Tomorrow:** From the plan committed on Day 1: finish the README and RETRO, record the demo, and submit. Still open: the customer conversations and email.
 
 Assumptions made today: the business figures in `UNIT_ECONOMICS.md`, `GTM.md` and `METRICS.md`. No customer conversation has tested them.
 
@@ -121,3 +121,41 @@ Facts recorded during the build:
 - Every main feature was tried on the live site: manual entry, the Gemini intake, saving, sharing and the lead form. The fourth lead request in a minute was refused, and a faked address did not get round the limit. This added one report and one lead, both marked as tests.
 - The first version was deployed from the command line, because Vercel could not link to the GitHub repo at first. It is linked now, so a push to `main` deploys the site.
 - Not done on Day 5: a real email and the three customer conversations.
+
+## Day 6 — 2026-12-20
+
+**Hours worked:** _see “Founder input required”_
+
+**Shipped today:** A last audit of the live site and every document against the brief, and fixes for what it found. A share image and X card for the landing and estimate pages, which had none. An error page for when the database cannot be reached. An honest message for small but wasteful bills. Corrected examples on the landing page. A record of the customer outreach, which says plainly that the three interviews did not happen.
+
+**Learned:** _see “Founder input required”_
+
+**Stuck on:** _see “Founder input required”_
+
+**Tomorrow:** Deadline day. Record the demo, finish RETRO and this log, and submit.
+
+Facts recorded during the build:
+
+- A bill of $45 a month on GPT-4o was called "already efficient", although $42.50 of it could be saved. The message looked only at the size of the saving. It now also checks the share.
+- The landing page's sample report counted a routing saving on a line that must stay on a frontier model. The engine never does that, so the sample was wrong. A test now holds it to the rule.
+- The landing page's intake example showed "40,000 requests" as stated for "40k chats". The real intake treats chats and requests as different things, so the example now shows what the live intake returned for its sentence.
+- The app had no error page of its own, so a saved report opened during a database outage would have shown the framework's bare one. The new page was checked locally with an unreachable database address.
+- Printing a report could leave the line cards blank, because they wait to be scrolled to.
+- The full journey was run on the live site before these fixes, with one live Gemini call and one simulated AI failure: all 18 checks passed. It added one report, named as a test, and no lead.
+- Ten LinkedIn messages were sent in all, and one reply is recorded. See `CUSTOMER_CONVERSATIONS.md`.
+- Not done: the three customer interviews, a real email and the demo video.
+
+## Founder input required
+
+Only the author knows these. Nothing here has been estimated or filled in on their behalf. Put each answer in its day above, then delete this section.
+
+| Day | Hours worked | Learned               | Stuck on                |
+| --- | ------------ | --------------------- | ----------------------- |
+| 1   | 1 (recorded) | one thing you learned | one thing, or "nothing" |
+| 2   | needed       | needed                | needed                  |
+| 3   | needed       | needed                | needed                  |
+| 4   | needed       | needed                | needed                  |
+| 5   | needed       | needed                | needed                  |
+| 6   | needed       | needed                | needed                  |
+
+Also needed: the date the LinkedIn messages were sent, and the date of the reply.

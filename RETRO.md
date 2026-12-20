@@ -5,7 +5,8 @@
 
 ## 1. The hardest bug: what you suspected, tried, and what worked
 
-**[AUTHOR TO WRITE]**
+**[AUTHOR TO WRITE]** Which bug cost you the most time? What did you first think it was, and what did you
+try that did not work? What finally showed you the cause?
 
 Facts that may help:
 
@@ -15,17 +16,20 @@ Facts that may help:
 
 ## 2. A decision you reversed, and why
 
-**[AUTHOR TO WRITE]**
+**[AUTHOR TO WRITE]** Which of these was your call? What did you believe before, and what did you see that
+changed your mind?
 
 Facts that may help:
 
+- The intake moved from Claude to Gemini's free tier, because the Anthropic API needs prepaid credit.
+- The landing page changed direction several times: see "Fourth pass" in `docs/DESIGN.md`.
 - Limits moved from server memory to Supabase.
 - The landing page was rebuilt on the evening of Day 1.
 - The engine first suggested switching provider for a model at the same price. It now stays put within 5%.
 
 ## 3. How the intake prompt evolved, with one input that broke an early version
 
-**[AUTHOR TO WRITE]**
+**[AUTHOR TO WRITE]** Pick one input below. What came back, how did you notice, and why does the fix work?
 
 Facts that may help (details in `PROMPTS.md`, under "What broke on real descriptions"):
 
@@ -34,9 +38,14 @@ Facts that may help (details in `PROMPTS.md`, under "What broke on real descript
 
 ## 4. AI coding tools: which, for what, what you did not trust, and one time it was wrong
 
-**[AUTHOR TO WRITE]** Which tools, for which parts, and what did you check yourself?
+**[AUTHOR TO WRITE]** Which tools, for which parts? What did you decide yourself? What did you refuse to
+trust without checking? The brief requires this disclosure.
 
 Facts that may help:
+
+- The commits carry a `Co-Authored-By: Claude` line, so a reviewer can see that Claude Code wrote much of
+  the code and the documents.
+- The landing page's sample report counted a saving that the engine leaves out. The Day 6 audit found it.
 
 - The spend cap was first described as holding at $5. A live test then showed that settling a call could
   pass the cap.
