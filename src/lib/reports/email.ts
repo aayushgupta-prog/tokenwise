@@ -1,5 +1,6 @@
 import { site } from "@/config/site";
 import { formatUsd } from "@/lib/format/money";
+import { isEfficient } from "@/lib/report/explain";
 import type { LeadIntent, PublicReport } from "./types";
 
 export interface Email {
@@ -24,14 +25,14 @@ function escapeHtml(text: string): string {
 }
 
 function opening(intent: LeadIntent, report: PublicReport): string {
-  const { monthlySaving, band } = report.report;
+  const { monthlySaving } = report.report;
   if (intent === "call") {
     return `Thanks for asking ${site.company} for a call. Someone from ${site.company} will reply to this address to find a time. The report you asked about is below.`;
   }
   if (intent === "price-alert") {
     return `You are on the list. We will email you when the price of a model in this report changes. Nothing else is sent to this address.`;
   }
-  return band === "low"
+  return isEfficient(report.report)
     ? `Your setup is already close to the cheapest that meets your needs: we found ${formatUsd(monthlySaving)} a month to save.`
     : `We found ${formatUsd(monthlySaving)} a month to save on your LLM bill.`;
 }

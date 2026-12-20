@@ -15,9 +15,9 @@ const supportBot = {
   stated: ["task"],
 };
 
-async function calculate(page: Page) {
+async function calculate(page: Page, line = supportBot) {
   await page.route("**/api/intake", (route) =>
-    route.fulfill({ status: 200, json: { ok: true, lines: [supportBot] } }),
+    route.fulfill({ status: 200, json: { ok: true, lines: [line] } }),
   );
   await page.goto("/estimate");
   await page
@@ -117,4 +117,16 @@ test("an unknown report is a plain 404", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "This page does not exist",
   );
+});
+
+test("a small wasteful bill is not called efficient", async ({ page }) => {
+  await calculate(page, {
+    ...supportBot,
+    requestsPerMonth: 5_000,
+    inputTokens: 1_000,
+  });
+  const results = page.getByRole("region", { name: "Your estimate" });
+  await expect(results).toContainText("There is little to save at this size");
+  await expect(results).not.toContainText("already efficient");
+  await expect(keep(page)).toContainText("Tell me when prices drop");
 });

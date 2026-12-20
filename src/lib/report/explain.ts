@@ -7,6 +7,7 @@ import type {
   WorkloadLine,
   WorkloadReport,
 } from "@/lib/engine/types";
+import { MIN_SWITCH_GAIN } from "@/lib/engine/assumptions";
 import { LEVERS } from "@/lib/engine/types";
 import { formatUsd } from "@/lib/format/money";
 
@@ -98,6 +99,14 @@ export function optionTradeOff(
 /** Monthly saving as a share of today's bill, 0 to 1. */
 export function savingShare(report: WorkloadReport): number {
   return report.currentCost > 0 ? report.monthlySaving / report.currentCost : 0;
+}
+
+/**
+ * Whether the setup is close to the cheapest that meets its needs. A small bill
+ * can be wasteful and still save under $50, so the "low" band alone is not enough.
+ */
+export function isEfficient(report: WorkloadReport): boolean {
+  return report.band === "low" && savingShare(report) < MIN_SWITCH_GAIN;
 }
 
 export interface LeverRow {

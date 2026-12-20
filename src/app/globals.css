@@ -510,3 +510,11 @@
     }
   }
 }
+
+/* Line cards wait for the reader to scroll to them. Paper does not scroll. */
+@media print {
+  [data-line-card] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

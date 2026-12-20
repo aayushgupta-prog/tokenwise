@@ -9,9 +9,9 @@ const sentence = [
   { text: "We run a " },
   { text: "support bot", id: "bot" },
   { text: " on " },
-  { text: "GPT-4-class models", id: "model", unbroken: true },
+  { text: "GPT-4o", id: "model", unbroken: true },
   { text: ", " },
-  { text: "about 40k chats a month", id: "chats" },
+  { text: "about 160k requests a month", id: "requests" },
   { text: " with a " },
   { text: "long system prompt", id: "prompt" },
   { text: ". A " },
@@ -22,7 +22,7 @@ const sentence = [
 ] as const;
 
 type PhraseId = Extract<(typeof sentence)[number], { id: string }>["id"];
-type Origin = "stated" | "guess" | "missing";
+type Origin = "stated" | "guess";
 
 interface ExampleField {
   label: string;
@@ -37,46 +37,43 @@ const originStyles: Record<Origin, { label: string; className: string }> = {
     label: "Our guess",
     className: "border-dashed border-faint text-ink",
   },
-  missing: {
-    label: "You choose",
-    className: "border-ink bg-ink text-ground",
-  },
 };
 
+/** What the live intake returned for this sentence on 2026-12-20. */
 const lines: { name: string; fields: ExampleField[] }[] = [
   {
     name: "Support bot",
     fields: [
       {
         label: "Model",
-        value: "GPT-4 class",
-        origin: "missing",
+        value: "GPT-4o",
+        origin: "stated",
         from: "model",
       },
-      { label: "Task", value: "Chat", origin: "stated", from: "bot" },
+      { label: "Task", value: "Chat", origin: "guess", from: "bot" },
       {
         label: "Requests",
-        value: "40,000 a month",
+        value: "160,000 a month",
         origin: "stated",
-        from: "chats",
+        from: "requests",
       },
       {
         label: "Repeated input",
-        value: "75%",
+        value: "80%",
         origin: "guess",
         from: "prompt",
       },
-      { label: "Input", value: "2,400 tokens", origin: "guess" },
+      { label: "Input", value: "2,500 tokens", origin: "guess" },
     ],
   },
   {
     name: "Ticket tagging",
     fields: [
-      { label: "Model", value: "Not mentioned", origin: "missing" },
+      { label: "Model", value: "GPT-6.2 Sol", origin: "guess" },
       {
         label: "Task",
         value: "Classification",
-        origin: "stated",
+        origin: "guess",
         from: "tickets",
       },
       {
@@ -91,7 +88,7 @@ const lines: { name: string; fields: ExampleField[] }[] = [
         origin: "guess",
         from: "nightly",
       },
-      { label: "Input", value: "800 tokens", origin: "guess" },
+      { label: "Input", value: "500 tokens", origin: "guess" },
     ],
   },
 ];

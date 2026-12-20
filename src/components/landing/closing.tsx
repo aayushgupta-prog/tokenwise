@@ -16,7 +16,7 @@ export function Closing() {
           </h2>
           <div className="lg:col-span-4">
             <p className="max-w-[40ch] text-lead text-muted">
-              Find out how many times. It takes four sliders and no account.
+              Find out how many times. It takes one short form and no account.
             </p>
             <ButtonLink
               href={primaryAction.href}

@@ -4,13 +4,13 @@ import { emptyLine, validateDraft } from "@/lib/workload/draft";
 import { reportEmail } from "./email";
 import type { PublicReport } from "./types";
 
-function report(label: string): PublicReport {
+function report(label: string, requestsPerMonth = "40000"): PublicReport {
   const lines = [
     {
       ...emptyLine("a"),
       label,
       modelId: "gpt-6.3-astra",
-      requestsPerMonth: "40000",
+      requestsPerMonth,
       inputTokens: "3000",
       outputTokens: "400",
     },
@@ -57,6 +57,14 @@ describe("reportEmail", () => {
     const email = reportEmail("a@b.example", "report", fixture, URL);
     expect(email.text).not.toContain("NaN");
     expect(email.text).toContain("a month");
+  });
+
+  it("does not call a small but wasteful bill close to the cheapest", () => {
+    const fixture = report("Bot", "1000");
+    expect(fixture.report.band).toBe("low");
+    const { text } = reportEmail("a@b.example", "report", fixture, URL);
+    expect(text).not.toContain("close to the cheapest");
+    expect(text).toContain("a month to save");
   });
 
   it("escapes anything that reaches the HTML", () => {

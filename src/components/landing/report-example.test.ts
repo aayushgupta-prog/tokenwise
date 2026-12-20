@@ -18,4 +18,14 @@ describe("report preview", () => {
       expect(lineSavings(line)).toBeLessThan(line.currentCost);
     }
   });
+
+  it("follows the engine: frontier-only lines get no routing saving", () => {
+    for (const line of exampleLines) {
+      if (line.need !== "Must stay frontier") continue;
+      expect(line.savings.Routing ?? 0).toBe(0);
+      expect(
+        line.options.every((option) => option.quality === "Frontier"),
+      ).toBe(true);
+    }
+  });
 });

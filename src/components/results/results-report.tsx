@@ -19,7 +19,7 @@ import {
 import type { WorkloadReport } from "@/lib/engine/types";
 import { formatCalendarDate } from "@/lib/format/date";
 import { formatShare, formatUsd } from "@/lib/format/money";
-import { savingShare } from "@/lib/report/explain";
+import { isEfficient, savingShare } from "@/lib/report/explain";
 import type { DraftLine } from "@/lib/workload/draft";
 import { LeverChart } from "./lever-chart";
 import { LineResultCard } from "./line-result-card";
@@ -226,15 +226,21 @@ export function ResultsReport({
       {report.band === "low" && (
         <div className="sheet p-6 sm:p-8">
           <h3 className="text-title text-ink">
-            Your setup is already efficient
+            {isEfficient(report)
+              ? "Your setup is already efficient"
+              : "There is little to save at this size"}
           </h3>
           <p className="mt-3 max-w-[62ch] text-muted">
-            It is already close to the cheapest that meets your needs. We found{" "}
+            {isEfficient(report) &&
+              "It is already close to the cheapest that meets your needs. "}
+            We found{" "}
             <span data-figure className="text-ink">
               {formatUsd(report.monthlySaving)}
             </span>{" "}
             a month to save, less than {formatUsd(LOW_SAVING)}, and we will not
             round that up.
+            {!isEfficient(report) &&
+              " The changes below are real, but testing them may cost you more than they save."}
           </p>
         </div>
       )}
