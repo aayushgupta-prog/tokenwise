@@ -21,3 +21,25 @@ test.describe("with reduced motion", () => {
     }
   });
 });
+
+for (const path of ["/", "/estimate"]) {
+  test(`${path} carries a share card`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      "content",
+      /LLM bill/,
+    );
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      "content",
+      "summary_large_image",
+    );
+    const image = await page
+      .locator('meta[property="og:image"]')
+      .getAttribute("content");
+    // The host comes from SITE_URL, which the test build does not set.
+    const { pathname, search } = new URL(image!);
+    const picture = await page.request.get(pathname + search);
+    expect(picture.status()).toBe(200);
+    expect(picture.headers()["content-type"]).toBe("image/png");
+  });
+}

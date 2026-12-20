@@ -29,6 +29,9 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description: site.description,
+  // Pages without their own tags take the title and description from above.
+  openGraph: { type: "website", siteName: site.name },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
@@ -36,11 +39,6 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-/*
- * Runs before first paint on the home page only. When motion is allowed it
- * marks the page so the hero can enter; CSS shows everything anyway after
- * 2.4 seconds if the entrance never starts.
- */
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

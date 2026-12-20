@@ -1,23 +1,62 @@
 import { ImageResponse } from "next/og";
+import {
+  ShareCard,
+  cardColours,
+  cardSize,
+} from "@/components/share/share-card";
 import { site } from "@/config/site";
+import type { WorkloadReport } from "@/lib/engine/types";
 import { formatUsd } from "@/lib/format/money";
+import { isEfficient } from "@/lib/report/explain";
 import { loadReport } from "./report";
 
 export const alt = `A ${site.name} LLM cost report`;
-export const size = { width: 1200, height: 630 };
+export const size = cardSize;
 export const contentType = "image/png";
 
-const colours = {
-  ground: "#15151e",
-  surface: "#1d1d28",
-  line: "#2e2e3b",
-  ink: "#ededf3",
-  muted: "#b9b9c4",
-  faint: "#8c8c99",
-  accent: "#4f5fe6",
-  accentInk: "#9aa5f7",
-  fresh: "#6b6b80",
-};
+/** The label, the large figure and the line under it. */
+function cardText(report: WorkloadReport): [string, string, string] {
+  const { currentCost, optimisedCost, monthlySaving, annualSaving } = report;
+  if (isEfficient(report)) {
+    return [
+      "Already close to the cheapest",
+      formatUsd(optimisedCost),
+      "a month after the changes it found",
+    ];
+  }
+  const change = `${formatUsd(currentCost)} → ${formatUsd(optimisedCost)} a month`;
+  return report.band === "low"
+    ? ["Saving per month", formatUsd(monthlySaving), change]
+    : ["Saving per year", formatUsd(annualSaving), change];
+}
+
+/** Today's bill and the new one as two bars. */
+function Bars({ report }: { report: WorkloadReport }) {
+  const ratio =
+    report.currentCost > 0 ? report.optimisedCost / report.currentCost : 1;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div
+        style={{
+          display: "flex",
+          width: "100%",
+          height: 14,
+          borderRadius: 7,
+          background: cardColours.fresh,
+        }}
+      />
+      <div style={{ display: "flex", width: "100%", height: 14 }}>
+        <div
+          style={{
+            width: `${Math.max(1, ratio * 100)}%`,
+            borderRadius: 7,
+            background: cardColours.ink,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
 
 /** The saving in large type, with today's and the new bill as two bars. */
 export default async function Image({
@@ -26,97 +65,23 @@ export default async function Image({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const saved = await loadReport(id);
-  const report = saved?.report;
-  const low = report?.band === "low";
-  const ratio =
-    report && report.currentCost > 0
-      ? report.optimisedCost / report.currentCost
-      : 1;
+  const report = (await loadReport(id))?.report;
+  const [label, figure, detail] = report ? cardText(report) : [];
 
   return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        padding: 72,
-        background: colours.ground,
-        color: colours.ink,
-        fontFamily: "sans-serif",
-      }}
-    >
-      <div
-        style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30 }}
-      >
-        <div style={{ display: "flex", flexWrap: "wrap", width: 30, gap: 3 }}>
-          {[
-            colours.accent,
-            colours.accent,
-            colours.ink,
-            colours.accent,
-            colours.fresh,
-            colours.ink,
-          ].map((fill, index) => (
-            <div
-              key={index}
-              style={{ width: 8, height: 8, background: fill }}
-            />
-          ))}
-        </div>
-        {site.name}
-      </div>
-
+    <ShareCard figure={report && <Bars report={report} />}>
       {report ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div style={{ fontSize: 34, color: colours.muted }}>
-            {low ? "Already close to the cheapest" : "Saving per year"}
-          </div>
+          <div style={{ fontSize: 34, color: cardColours.muted }}>{label}</div>
           <div style={{ fontSize: 132, letterSpacing: -4, lineHeight: 1 }}>
-            {low
-              ? formatUsd(report.optimisedCost)
-              : formatUsd(report.annualSaving)}
+            {figure}
           </div>
-          <div style={{ fontSize: 34, color: colours.muted }}>
-            {low
-              ? "a month after the changes it found"
-              : `${formatUsd(report.currentCost)} → ${formatUsd(report.optimisedCost)} a month`}
-          </div>
+          <div style={{ fontSize: 34, color: cardColours.muted }}>{detail}</div>
         </div>
       ) : (
         <div style={{ fontSize: 72 }}>{site.tagline}</div>
       )}
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        {report && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div
-              style={{
-                display: "flex",
-                width: "100%",
-                height: 14,
-                borderRadius: 7,
-                background: colours.fresh,
-              }}
-            />
-            <div style={{ display: "flex", width: "100%", height: 14 }}>
-              <div
-                style={{
-                  width: `${Math.max(1, ratio * 100)}%`,
-                  borderRadius: 7,
-                  background: colours.ink,
-                }}
-              />
-            </div>
-          </div>
-        )}
-        <div style={{ fontSize: 24, color: colours.faint, marginTop: 10 }}>
-          {`Every price from the provider's own pricing page. A free tool from ${site.company}.`}
-        </div>
-      </div>
-    </div>,
+    </ShareCard>,
     {
       ...size,
       headers: { "Cache-Control": "public, max-age=31536000, immutable" },
